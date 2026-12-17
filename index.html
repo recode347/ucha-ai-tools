@@ -71,7 +71,7 @@
 
   /* ---------- Tabs ---------- */
   nav.tabs{
-    display:grid;grid-template-columns:repeat(7,1fr);gap:8px;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
     margin:22px 0 20px;position:sticky;top:0;z-index:20;
     padding:10px 0;background:linear-gradient(180deg,var(--bg) 78%,transparent);
   }
@@ -238,6 +238,62 @@
   .k-l-note{font-size:13px;color:var(--muted);line-height:1.65;margin:0}
   @media (max-width:920px){#out-klip{min-height:440px}}
 
+  /* ---------- Generate Gambar (Cloudflare Workers AI) ---------- */
+  button.btn:disabled{opacity:.55;cursor:wait}
+  button.btn.gen-img{background:linear-gradient(140deg,#7bc47f,#2e8b57);border-color:transparent;color:#0d1f12;justify-content:center}
+  button.btn.gen-img:hover{filter:brightness(1.08);border-color:transparent}
+  .out-actions.three{grid-template-columns:1fr 1fr 1fr}
+  @media (max-width:560px){.out-actions.three{grid-template-columns:1fr}}
+  input[type="password"],input[type="url"]{
+    width:100%;font:inherit;font-size:14.5px;color:var(--ink);
+    background:var(--bg2);border:1px solid var(--line);border-radius:11px;
+    padding:11px 13px;min-height:44px;outline:none;
+  }
+  input[type="password"]:focus,input[type="url"]:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+  .gen-guide{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:6px 16px 14px;margin-bottom:14px}
+  .gen-guide summary{cursor:pointer;font-weight:700;font-size:14px;padding:10px 0;color:var(--amber)}
+  .gen-guide ol{margin:4px 0 10px;padding-left:20px;color:var(--muted);font-size:13.5px;line-height:1.65}
+  .gen-guide p{color:var(--muted);font-size:13.5px;line-height:1.6}
+  pre.gen-code{
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;line-height:1.55;
+    background:#14100d;border:1px solid var(--line);border-radius:11px;
+    padding:13px;max-height:280px;overflow:auto;white-space:pre;color:#d8cbb4;
+  }
+  .gen-inline{display:flex;gap:9px}
+  .gen-inline input{flex:1;min-width:0}
+  .gen-status{font-size:12.5px;color:var(--faint);margin:7px 2px 0;line-height:1.5}
+  .gen-status.ok{color:var(--ok)} .gen-status.bad{color:#ffb3c2}
+  .gen-error{
+    border:1px solid #6e3a44;background:rgba(110,58,68,.16);color:#ffd7de;
+    border-radius:11px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin:14px 0 0;
+  }
+  .gen-error[hidden]{display:none}
+  .slider-row{display:flex;align-items:center;gap:14px}
+  .slider-row input[type="range"]{flex:1;accent-color:var(--amber);min-height:44px}
+  .slider-val{font-weight:800;font-size:18px;min-width:2ch;text-align:center;color:var(--amber)}
+  .gen-frame{
+    border:1px dashed var(--line2);border-radius:14px;background:#14100d;
+    min-height:340px;display:grid;place-items:center;overflow:hidden;
+  }
+  .gen-frame img{width:100%;height:auto;display:block}
+  .gen-empty{text-align:center;color:var(--muted);padding:30px 24px;max-width:380px;font-size:14px;line-height:1.6}
+  .gen-spinner{
+    width:44px;height:44px;border-radius:50%;margin:0 auto 14px;
+    border:4px solid var(--line2);border-top-color:var(--amber);
+    animation:gen-spin .8s linear infinite;
+  }
+  @keyframes gen-spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.gen-spinner{animation:none}}
+  .gen-meta{font-size:12.5px;color:var(--muted);line-height:1.6;margin:12px 2px 0;overflow-wrap:anywhere}
+  .gen-history{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+  .gen-history button{padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#14100d;cursor:pointer;width:76px;height:76px}
+  .gen-history button[aria-current="true"]{border-color:var(--amber)}
+  .gen-history img{width:100%;height:100%;object-fit:cover;display:block}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--card2);border:1px solid var(--line2);border-radius:999px;padding:8px 13px;min-height:40px;cursor:pointer;text-align:left}
+  .chip:hover{color:var(--ink);border-color:var(--amber)}
+
   footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:13px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
   footer b{color:var(--muted)}
 
@@ -245,7 +301,7 @@
     position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;
     background:#2a2118;color:var(--ink);border:1px solid var(--amber);
-    padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;
+    padding:12px 20px;border-radius:16px;font-size:14px;font-weight:700;
     box-shadow:0 14px 34px rgba(0,0,0,.5);transition:all .22s ease;max-width:92vw;text-align:center;
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -278,13 +334,14 @@
       </div>
       <div>
         <h1>UCHA <span class="accent">AI TOOLS</span></h1>
-        <p class="tagline">Suite prompt untuk drama AI Anda: isi form, buat prompt, salin, lalu tempel ke Google Flow atau generator gambar. Tanpa login, tanpa API key.</p>
+        <p class="tagline">Suite prompt untuk drama AI Anda: isi form, buat prompt, lalu salin ke Google Flow — atau klik Generate Gambar untuk membuat gambarnya langsung di sini dengan API key Cloudflare Anda.</p>
       </div>
     </div>
     <div class="badges">
       <span class="badge"><i></i> Berjalan lokal di browser</span>
-      <span class="badge">7 modul siap pakai</span>
+      <span class="badge">8 modul siap pakai</span>
       <span class="badge">Format Flow 9:16 &middot; 10 detik &middot; 360p</span>
+      <span class="badge">Generate Gambar via Cloudflare</span>
     </div>
 
     <div class="flow" aria-label="Alur kerja">
@@ -303,6 +360,7 @@
     <button type="button" class="tab" role="tab" data-tab="musik" aria-selected="false"><small>Modul 5</small><strong>Music Video</strong></button>
     <button type="button" class="tab" role="tab" data-tab="caption" aria-selected="false"><small>Modul 6</small><strong>Caption &amp; Hashtag</strong></button>
     <button type="button" class="tab" role="tab" data-tab="kostum" aria-selected="false"><small>Modul 7</small><strong>👗 Ganti Kostum</strong></button>
+    <button type="button" class="tab" role="tab" data-tab="gambar" aria-selected="false"><small>Modul 8</small><strong>🎨 Generate Gambar</strong></button>
   </nav>
 
   <!-- ============ 1. WAJAH KARAKTER 4 PANEL ============ -->
@@ -402,9 +460,10 @@
         <div class="out-head"><h3>Master prompt</h3><span class="w-status" id="w-status">MENUNGGU INPUT</span></div>
         <p class="sub">Prompt empat panel siap disalin ke generator gambar AI. <span class="count" id="count-wajah"></span></p>
         <textarea class="output" id="out-wajah" aria-label="Hasil master prompt wajah karakter 4 panel" placeholder="Master prompt akan muncul di sini setelah Anda menekan tombol &ldquo;Buat Master Prompt&rdquo;."></textarea>
-        <div class="out-actions">
+        <div class="out-actions three">
           <button type="button" class="btn" data-copy="wajah">Salin master prompt</button>
           <button type="button" class="btn" data-download="wajah">Unduh .TXT</button>
+          <button type="button" class="btn gen-img" data-genimg="wajah">🎨 Generate Gambar</button>
         </div>
         <p class="note">Rasio yang dipilih berlaku untuk <b>keseluruhan kanvas</b>, bukan masing-masing panel. Simpan hasilnya sebagai <b>NamaWajah4Panel.jpg</b>; panel depannya bisa dipotong persegi menjadi <b>NamaWajah.jpg</b> untuk chip pertama di Flow.</p>
       </div>
@@ -487,6 +546,7 @@
           <textarea class="output" id="out-fullbody" aria-label="Hasil master prompt full body 3 panel" placeholder="Master prompt akan muncul di sini setelah kamu menekan tombol Buat Master Prompt..."></textarea>
           <div class="fb-actions">
             <button type="button" class="btn primary wide" data-gen="fullbody">&#10022; BUAT MASTER PROMPT</button>
+            <button type="button" class="btn gen-img wide" data-genimg="fullbody">🎨 Generate Gambar</button>
             <button type="button" class="btn" id="fb-copy">Salin Master Prompt</button>
             <button type="button" class="btn" id="fb-download">Unduh Prompt TXT</button>
             <button type="button" class="btn" id="fb-summary">Salin Ringkasan Isian</button>
@@ -546,9 +606,10 @@ Sinta berdiri tegak di depan mesin cuci, menatap pelanggan dengan berani</textar
         <div class="out-head"><h3>Hasil prompt</h3><span class="count" id="count-storyboard"></span></div>
         <p class="sub">Lampirkan referensi karakter, lalu tempel prompt ini.</p>
         <textarea class="output" id="out-storyboard" aria-label="Hasil prompt storyboard"></textarea>
-        <div class="out-actions">
+        <div class="out-actions three">
           <button type="button" class="btn" data-copy="storyboard">Salin Prompt</button>
           <button type="button" class="btn" data-download="storyboard">Unduh TXT</button>
+          <button type="button" class="btn gen-img" data-genimg="storyboard">🎨 Generate Gambar</button>
         </div>
         <p class="note">Jumlah panel mengikuti jumlah baris adegan. Panel storyboard hanya untuk <b>acuan</b> — jangan jadikan frame pertama video, wajahnya bisa berbeda antar panel.</p>
       </div>
@@ -910,9 +971,114 @@ Sinta berjalan menjauh di jalan setapak, kamera diam, langit oranye perlahan gel
     </div>
   </section>
 
+  <!-- ============ 8. GENERATE GAMBAR (Cloudflare Workers AI) ============ -->
+  <section class="panel" id="panel-gambar" role="tabpanel">
+    <div class="panel-head">
+      <h2>🎨 Generate Gambar</h2>
+      <p>Buat gambar langsung di tool ini memakai <b>API key Cloudflare Workers AI</b> Anda sendiri. Prompt bisa ditulis bebas di sini, atau dikirim dari modul <b>Wajah Karakter</b>, <b>Full Body</b>, dan <b>Storyboard</b> lewat tombol Generate Gambar di modul tersebut.</p>
+    </div>
+    <div class="grid">
+      <div class="stack">
+        <div class="card">
+          <h3>Langkah 1 — Pasang Worker jembatan <span class="hint" style="color:var(--faint);font-weight:500">(sekali saja)</span></h3>
+          <p class="sub">Browser dilarang memanggil API Cloudflare langsung (blokir CORS), jadi perlu perantara kecil bernama Worker di akun Cloudflare Anda. Gratis, pasangnya ±2 menit. Kalau Worker dari tool tes gambar sudah terpasang, lewati langkah ini dan pakai alamat yang sama.</p>
+          <details class="gen-guide">
+            <summary>Panduan memasang Worker</summary>
+            <ol>
+              <li>Buka dashboard Cloudflare, menu kiri klik <strong>Workers &amp; Pages</strong>, lalu tombol <strong>Create</strong> (atau <strong>Create application</strong>).</li>
+              <li>Pilih <strong>Worker</strong> / <strong>Start with Hello World!</strong>, beri nama misalnya <span class="mono">generate-gambar</span>, klik <strong>Deploy</strong>.</li>
+              <li>Klik <strong>Edit code</strong>, hapus semua kode bawaan, lalu tempel kode di bawah ini (klik tombol <strong>Salin kode Worker</strong>).</li>
+              <li>Klik <strong>Deploy</strong> lagi di editor kode.</li>
+              <li>Salin alamat Worker Anda, bentuknya seperti <span class="mono">https://generate-gambar.nama-anda.workers.dev</span>, lalu tempel di Langkah 2.</li>
+            </ol>
+            <p>Worker ini hanya meneruskan permintaan beserta token yang Anda ketik di halaman ini ke Cloudflare. Token tidak disimpan di Worker maupun di halaman ini — tanpa token Anda, orang lain tidak bisa memakai Worker ini untuk menghabiskan kuota Anda.</p>
+            <pre class="gen-code" id="gen-worker-view" aria-label="Kode Worker jembatan"></pre>
+            <div class="actions" style="margin-top:12px">
+              <button type="button" class="btn" id="gen-copy-worker">Salin kode Worker</button>
+            </div>
+          </details>
+
+          <h3>Langkah 2 — Sambungkan akun Cloudflare Anda</h3>
+          <p class="sub">Isi tiga kolom ini setiap membuka tool. Semuanya hanya dipakai di tab ini dan hilang saat halaman dimuat ulang — tidak pernah disimpan dan tidak ikut terbit ke GitHub.</p>
+          <div class="field">
+            <label for="gen-worker-url">Alamat Worker</label>
+            <div class="gen-inline">
+              <input type="url" id="gen-worker-url" class="mono" placeholder="https://generate-gambar.nama-anda.workers.dev" autocomplete="off" spellcheck="false" inputmode="url">
+              <button type="button" class="btn" id="gen-check-worker">Cek</button>
+            </div>
+            <p class="gen-status" id="gen-worker-status">Klik Cek untuk memastikan Worker sudah hidup sebelum generate.</p>
+          </div>
+          <div class="field">
+            <label for="gen-account">Account ID Cloudflare</label>
+            <input type="text" id="gen-account" class="mono" placeholder="32 karakter huruf dan angka" autocomplete="off" spellcheck="false">
+            <p class="gen-status">Lihat di dashboard Cloudflare, menu Workers &amp; Pages. Account ID bukan rahasia, tapi tetap tidak disimpan di sini.</p>
+          </div>
+          <div class="field">
+            <label for="gen-token">API token Workers AI</label>
+            <input type="password" id="gen-token" class="mono" placeholder="Tempel token Workers AI di sini" autocomplete="off" spellcheck="false">
+            <p class="gen-status">Token adalah kunci rahasia Anda. Jangan pernah menaruhnya di file HTML yang diterbitkan ke GitHub Public — cukup tempel di sini saat mau generate.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Langkah 3 — Prompt, lalu generate</h3>
+          <p class="sub">Prompt bahasa Inggris biasanya hasilnya lebih akurat. Prompt dari modul lain masuk ke kolom ini dan masih bisa Anda edit sebelum generate.</p>
+          <div class="field">
+            <label for="gen-prompt">Prompt gambar <span class="hint" id="gen-prompt-count"></span></label>
+            <textarea id="gen-prompt" rows="7" placeholder="Contoh: a photorealistic Indonesian woman in her late 20s standing behind the counter of a small laundry shop in the morning, folded clean clothes on the counter, washing machines in a row, soft sunlight through a glass door, calm expression, cinematic, vertical composition"></textarea>
+            <div class="chips" id="gen-chips" aria-label="Contoh prompt"></div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="gen-model">Model</label>
+              <select id="gen-model">
+                <option value="@cf/black-forest-labs/flux-1-schnell" selected>FLUX.1 [schnell] — kualitas terbaik</option>
+                <option value="@cf/bytedance/stable-diffusion-xl-lightning">Stable Diffusion XL Lightning — sangat cepat</option>
+                <option value="@cf/stabilityai/stable-diffusion-xl-base-1.0">Stable Diffusion XL Base 1.0</option>
+                <option value="@cf/lykon/dreamshaper-8-lcm">DreamShaper 8 LCM — gaya ilustrasi</option>
+              </select>
+            </div>
+            <div class="field" id="gen-negative-field" hidden>
+              <label for="gen-negative">Negative prompt <span class="hint">yang tidak diinginkan</span></label>
+              <input type="text" id="gen-negative" value="blurry, deformed, watermark, text" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="gen-steps">Steps <span class="hint">detail gambar — makin tinggi makin boros kuota</span></label>
+            <div class="slider-row">
+              <input type="range" id="gen-steps" min="1" max="8" step="1" value="4">
+              <span class="slider-val" id="gen-steps-val">4</span>
+            </div>
+            <p class="gen-status" id="gen-quota"></p>
+          </div>
+          <div class="gen-error" id="gen-error" role="alert" hidden></div>
+          <div class="actions">
+            <button type="button" class="btn primary" id="gen-run" style="font-size:16px;padding:15px 18px">🎨 Generate Gambar</button>
+          </div>
+          <p class="note"><b>Penting soal konsistensi karakter:</b> model di sini adalah teks-ke-gambar dan tidak menerima gambar referensi, jadi panggilan seperti @SintaWajah tidak dikenali dan wajah hasil generate <b>tidak akan sama persis</b> dengan karakter Anda. Hasilnya cocok untuk draft storyboard, suasana, dan uji komposisi. Untuk lembar wajah/full body yang identitasnya terkunci, tetap render prompt-nya bersama gambar referensi seperti alur sebelumnya.</p>
+        </div>
+      </div>
+
+      <div class="card out-card">
+        <div class="out-head"><h3>Hasil gambar</h3><span class="count">1024 × 1024</span></div>
+        <p class="sub">Gambar yang berhasil dibuat muncul di sini.</p>
+        <div class="gen-frame" id="gen-frame">
+          <div class="gen-empty">Belum ada gambar. Selesaikan Langkah 1–3, lalu klik <strong>Generate Gambar</strong>.</div>
+        </div>
+        <p class="gen-meta" id="gen-meta" hidden></p>
+        <div class="out-actions" id="gen-result-actions" hidden>
+          <button type="button" class="btn" id="gen-download">Unduh gambar</button>
+          <button type="button" class="btn" id="gen-again">Buat variasi lain</button>
+        </div>
+        <h3 id="gen-history-title" style="margin-top:20px" hidden>Gambar sesi ini</h3>
+        <div class="gen-history" id="gen-history" hidden></div>
+      </div>
+    </div>
+  </section>
+
   <footer>
-    <span><b>UCHA AI TOOLS</b> — dibuat untuk workflow drama AI: wajah, full body, storyboard, klip, musik, caption, ganti kostum.</span>
-    <span>Semua prompt dibuat lokal di browser Anda.</span>
+    <span><b>UCHA AI TOOLS</b> — dibuat untuk workflow drama AI: wajah, full body, storyboard, klip, musik, caption, ganti kostum, generate gambar.</span>
+    <span>Prompt dibuat lokal di browser Anda; gambar dibuat di akun Cloudflare Anda sendiri.</span>
   </footer>
 </div>
 
@@ -2399,6 +2565,295 @@ Jangan menghasilkan gambar terpisah. Keempat sudut pandang harus berada dalam sa
     toast("Formulir klip A–L telah direset — klik Isi Contoh Sinta untuk contoh.");
   });
   klipSetDialogs(KLIP_EXAMPLE_DIALOGS);
+
+  /* ---------------- Generate Gambar (Cloudflare Workers AI via Worker jembatan) ---------------- */
+  var GEN_WORKER_CODE = "// Worker jembatan Generate Gambar UCHA AI TOOLS \u2014 tempel kode ini di editor Worker Anda, lalu Deploy.\n// Tugasnya hanya meneruskan permintaan dari halaman tool ke API Cloudflare,\n// karena browser dilarang memanggil API Cloudflare langsung (blokir CORS).\n// Token dikirim dari halaman tool setiap kali generate dan TIDAK disimpan di sini.\n\nconst MODEL_DIIZINKAN = [\n  \"@cf/black-forest-labs/flux-1-schnell\",\n  \"@cf/bytedance/stable-diffusion-xl-lightning\",\n  \"@cf/stabilityai/stable-diffusion-xl-base-1.0\",\n  \"@cf/lykon/dreamshaper-8-lcm\",\n];\n\nconst CORS = {\n  \"Access-Control-Allow-Origin\": \"*\",\n  \"Access-Control-Allow-Methods\": \"GET, POST, OPTIONS\",\n  \"Access-Control-Allow-Headers\": \"Content-Type\",\n};\n\nfunction json(data, status) {\n  return new Response(JSON.stringify(data), {\n    status: status || 200,\n    headers: { \"Content-Type\": \"application/json\", ...CORS },\n  });\n}\n\nfunction keBase64(buffer) {\n  const bytes = new Uint8Array(buffer);\n  let teks = \"\";\n  const potongan = 0x8000;\n  for (let i = 0; i < bytes.length; i += potongan) {\n    teks += String.fromCharCode.apply(null, bytes.subarray(i, i + potongan));\n  }\n  return btoa(teks);\n}\n\nexport default {\n  async fetch(request) {\n    const url = new URL(request.url);\n\n    if (request.method === \"OPTIONS\") {\n      return new Response(null, { status: 204, headers: CORS });\n    }\n\n    if (request.method === \"GET\" && url.pathname === \"/\") {\n      return json({ ok: true, layanan: \"jembatan-generate-gambar\" });\n    }\n\n    if (request.method !== \"POST\" || url.pathname !== \"/generate\") {\n      return json({ ok: false, pesan: \"Alamat tidak dikenal. Pakai POST /generate.\" }, 404);\n    }\n\n    let body;\n    try {\n      body = await request.json();\n    } catch (e) {\n      return json({ ok: false, pesan: \"Isi permintaan bukan JSON yang valid.\" }, 400);\n    }\n\n    const accountId = String(body.accountId || \"\").trim();\n    const token = String(body.token || \"\").trim();\n    const prompt = String(body.prompt || \"\").trim();\n    const model = String(body.model || MODEL_DIIZINKAN[0]);\n\n    if (!/^[a-f0-9]{32}$/i.test(accountId)) {\n      return json({ ok: false, pesan: \"Account ID harus 32 karakter huruf/angka.\" }, 400);\n    }\n    if (!token) return json({ ok: false, pesan: \"API token kosong.\" }, 400);\n    if (!prompt) return json({ ok: false, pesan: \"Prompt kosong.\" }, 400);\n    if (!MODEL_DIIZINKAN.includes(model)) {\n      return json({ ok: false, pesan: \"Model tidak diizinkan: \" + model }, 400);\n    }\n\n    const payload = { prompt: prompt.slice(0, 2048) };\n    if (model.includes(\"flux\")) {\n      payload.steps = Math.min(8, Math.max(1, parseInt(body.steps, 10) || 4));\n    } else {\n      payload.num_steps = Math.min(20, Math.max(1, parseInt(body.steps, 10) || 4));\n      if (body.negativePrompt) payload.negative_prompt = String(body.negativePrompt);\n    }\n\n    let resp;\n    try {\n      resp = await fetch(\n        \"https://api.cloudflare.com/client/v4/accounts/\" + accountId + \"/ai/run/\" + model,\n        {\n          method: \"POST\",\n          headers: {\n            Authorization: \"Bearer \" + token,\n            \"Content-Type\": \"application/json\",\n          },\n          body: JSON.stringify(payload),\n        }\n      );\n    } catch (e) {\n      return json({ ok: false, pesan: \"Worker gagal menghubungi Cloudflare: \" + e.message }, 502);\n    }\n\n    const contentType = resp.headers.get(\"content-type\") || \"\";\n\n    // Model Stable Diffusion mengembalikan file gambar langsung.\n    if (contentType.startsWith(\"image/\")) {\n      const buffer = await resp.arrayBuffer();\n      return json({ ok: true, image: keBase64(buffer), contentType: contentType });\n    }\n\n    // Model FLUX mengembalikan JSON berisi gambar base64 di result.image.\n    let data = null;\n    try { data = await resp.json(); } catch (e) { /* dibiarkan null */ }\n\n    if (!resp.ok || !data || data.success === false || !data.result || !data.result.image) {\n      return json(\n        {\n          ok: false,\n          status: resp.status,\n          pesan: \"Cloudflare menolak permintaan (HTTP \" + resp.status + \").\",\n          errors: (data && data.errors) || [],\n        },\n        resp.ok ? 502 : resp.status\n      );\n    }\n\n    return json({\n      ok: true,\n      image: data.result.image,\n      contentType: \"image/jpeg\",\n      usage: data.result.usage || null,\n    });\n  },\n};\n";
+  var genHistory = [];
+  var genCurrent = -1;
+  var genBusy = false;
+
+  function genWorkerBase(){
+    var raw = v("gen-worker-url").replace(/\/+$/, "");
+    if (raw && !/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+    return raw;
+  }
+  function genShowError(title, detail){
+    var box = $("gen-error");
+    box.innerHTML = "";
+    var strong = document.createElement("strong");
+    strong.textContent = title + " ";
+    box.appendChild(strong);
+    box.appendChild(document.createTextNode(detail));
+    box.hidden = false;
+    box.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  function genHideError(){ $("gen-error").hidden = true; }
+  function genPromptCount(){
+    var n = $("gen-prompt").value.length;
+    $("gen-prompt-count").textContent = "— " + n.toLocaleString("id-ID") + " karakter" +
+      (n > 2048 ? " (di atas 2.048 akan dipotong saat dikirim)" : "");
+  }
+  function genQuota(){
+    var steps = parseInt($("gen-steps").value, 10);
+    $("gen-steps-val").textContent = steps;
+    var flux = $("gen-model").value.indexOf("flux") !== -1;
+    $("gen-negative-field").hidden = flux;
+    if (flux){
+      var neurons = 19.2 + 9.6 * steps;
+      var perDay = Math.floor(10000 / neurons);
+      $("gen-quota").innerHTML = "Perkiraan pemakaian: <b>" + neurons.toFixed(1).replace(".", ",") +
+        " Neurons</b> per gambar, jadi kuota gratis 10.000/hari cukup untuk <b>±" + perDay + " gambar</b> pada steps ini.";
+    } else {
+      $("gen-quota").textContent = "Model Stable Diffusion memakai Neurons lebih sedikit per gambar daripada FLUX.";
+    }
+  }
+  function genFriendlyError(status, errors){
+    var detail = "";
+    if (errors && errors.length){
+      detail = " Pesan Cloudflare: " + errors.map(function(e){
+        return (e.code ? "[" + e.code + "] " : "") + (e.message || "");
+      }).join("; ");
+    }
+    if (status === 401 || status === 403)
+      return "Token ditolak. Pastikan yang ditempel adalah token Workers AI (bukan Account ID), tanpa spasi di awal/akhir, dan izinnya Workers AI. Kalau ragu, buat token baru di halaman API Tokens Cloudflare." + detail;
+    if (status === 404)
+      return "Tidak ditemukan. Periksa Account ID (32 karakter) — Account ID dan token harus dari akun yang sama." + detail;
+    if (status === 429)
+      return "Kuota harian 10.000 Neurons sudah habis atau permintaan terlalu rapat. Kuota reset pukul 07.00 WIB, atau tunggu sebentar lalu coba lagi." + detail;
+    if (status === 400)
+      return "Permintaan ditolak. Prompt mungkin mengandung kata yang disaring model — coba ubah redaksi prompt-nya." + detail;
+    return "Cloudflare menjawab HTTP " + status + "." + detail;
+  }
+  function genRender(item, index){
+    genCurrent = index;
+    var frame = $("gen-frame");
+    frame.innerHTML = "";
+    var img = document.createElement("img");
+    img.src = item.src;
+    img.alt = "Gambar hasil generate: " + item.prompt;
+    frame.appendChild(img);
+    var meta = $("gen-meta");
+    meta.hidden = false;
+    meta.textContent = "✓ Berhasil dalam " + item.seconds + " detik · " + item.modelLabel + " · Prompt: “" + item.prompt + "”";
+    $("gen-result-actions").hidden = false;
+    var thumbs = $("gen-history").children;
+    for (var i = 0; i < thumbs.length; i++)
+      thumbs[i].setAttribute("aria-current", String(i === index));
+  }
+  function genAddHistory(item){
+    genHistory.push(item);
+    var box = $("gen-history");
+    box.hidden = false;
+    $("gen-history-title").hidden = false;
+    var idx = genHistory.length - 1;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-label", "Lihat gambar: " + item.prompt);
+    var img = document.createElement("img");
+    img.src = item.src;
+    img.alt = "";
+    b.appendChild(img);
+    b.addEventListener("click", function(){ genRender(genHistory[idx], idx); });
+    box.appendChild(b);
+    genRender(item, idx);
+  }
+  function genValidate(){
+    if (!genWorkerBase()){
+      genShowError("Alamat Worker belum diisi.", "Selesaikan Langkah 1, lalu tempel alamat Worker Anda (berakhiran .workers.dev) di Langkah 2.");
+      $("gen-worker-url").focus();
+      return false;
+    }
+    if (!/^[a-f0-9]{32}$/i.test(v("gen-account"))){
+      genShowError("Account ID belum benar.", "Account ID terdiri dari 32 karakter huruf dan angka. Lihat di dashboard Cloudflare, menu Workers & Pages.");
+      $("gen-account").focus();
+      return false;
+    }
+    if (!v("gen-token")){
+      genShowError("API token belum diisi.", "Tempel token Workers AI yang Anda simpan. Token hanya dipakai di tab ini, tidak disimpan.");
+      $("gen-token").focus();
+      return false;
+    }
+    if (!v("gen-prompt")){
+      genShowError("Prompt masih kosong.", "Tulis deskripsi gambar, klik contoh prompt, atau kirim prompt dari modul Wajah / Full Body / Storyboard.");
+      $("gen-prompt").focus();
+      return false;
+    }
+    return true;
+  }
+  function genRun(){
+    if (genBusy || !genValidate()) return;
+    genHideError();
+    var prompt = v("gen-prompt").slice(0, 2048);
+    var model = $("gen-model").value;
+    var modelLabel = $("gen-model").options[$("gen-model").selectedIndex].textContent.split(" — ")[0];
+    var frame = $("gen-frame");
+    frame.innerHTML = '<div class="gen-empty"><div class="gen-spinner" aria-hidden="true"></div>' +
+      "Sedang membuat gambar di Cloudflare…<br>Biasanya 3–15 detik.</div>";
+    $("gen-meta").hidden = true;
+    $("gen-result-actions").hidden = true;
+    frame.scrollIntoView({behavior:"smooth", block:"nearest"});
+
+    var btn = $("gen-run");
+    var started = Date.now();
+    genBusy = true;
+    btn.disabled = true;
+    btn.textContent = "🎨 Membuat gambar… 0 detik";
+    var timer = setInterval(function(){
+      btn.textContent = "🎨 Membuat gambar… " + Math.floor((Date.now() - started) / 1000) + " detik";
+    }, 500);
+    var controller = ("AbortController" in window) ? new AbortController() : null;
+    var timeout = setTimeout(function(){ if (controller) controller.abort(); }, 120000);
+    function done(){
+      clearInterval(timer);
+      clearTimeout(timeout);
+      genBusy = false;
+      btn.disabled = false;
+      btn.textContent = "🎨 Generate Gambar";
+    }
+    function failed(title, detail){
+      frame.innerHTML = '<div class="gen-empty">Generate gagal. Lihat pesan merah di Langkah 3, perbaiki, lalu coba lagi.</div>';
+      genShowError(title, detail);
+    }
+
+    fetch(genWorkerBase() + "/generate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        accountId: v("gen-account"),
+        token: v("gen-token"),
+        prompt: prompt,
+        model: model,
+        steps: parseInt($("gen-steps").value, 10),
+        negativePrompt: v("gen-negative")
+      }),
+      signal: controller ? controller.signal : undefined
+    }).then(function(r){
+      return r.json().catch(function(){ return null; }).then(function(data){
+        return {status: r.status, data: data};
+      });
+    }).then(function(res){
+      done();
+      if (res.data && res.data.ok && res.data.image){
+        genAddHistory({
+          src: "data:" + (res.data.contentType || "image/jpeg") + ";base64," + res.data.image,
+          prompt: prompt,
+          modelLabel: modelLabel,
+          seconds: Math.max(1, Math.round((Date.now() - started) / 1000))
+        });
+        toast("Gambar berhasil dibuat — klik Unduh gambar untuk menyimpannya.");
+      } else {
+        var status = (res.data && res.data.status) || res.status;
+        failed("Generate gagal (HTTP " + status + ").", genFriendlyError(status, res.data && res.data.errors));
+      }
+    }).catch(function(err){
+      done();
+      if (err && err.name === "AbortError"){
+        failed("Terlalu lama (lebih dari 2 menit).", "Cloudflare mungkin sedang antre. Tunggu sebentar lalu klik Generate Gambar lagi — kuota hanya terpakai kalau gambar berhasil dibuat.");
+      } else {
+        failed("Worker tidak terjangkau.", "Periksa alamat Worker (berakhiran .workers.dev), pastikan kode Langkah 1 sudah ditempel dan di-Deploy, lalu klik tombol Cek di Langkah 2. Detail teknis: " + (err && err.message ? err.message : err));
+      }
+    });
+  }
+
+  /* Tombol Generate Gambar di modul Wajah / Full Body / Storyboard:
+     prompt modul itu dibersihkan dari panggilan @referensi (model teks-ke-gambar
+     tidak mengenalnya), dimasukkan ke Modul 8, lalu langsung di-generate bila
+     Worker + Account ID + token sudah terisi. */
+  document.querySelectorAll("[data-genimg]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var key = b.getAttribute("data-genimg");
+      var out = $("out-" + key);
+      if (!out.value.trim()) generate(key, true);
+      if (!out.value.trim()){
+        generate(key);
+        return;
+      }
+      var cleaned = out.value.replace(/@[A-Za-z0-9_]+/g, "").replace(/[ \t]{2,}/g, " ").trim();
+      $("gen-prompt").value = cleaned;
+      genPromptCount();
+      genHideError();
+      activate("gambar");
+      document.querySelector("nav.tabs").scrollIntoView({behavior:"smooth", block:"start"});
+      if (genWorkerBase() && /^[a-f0-9]{32}$/i.test(v("gen-account")) && v("gen-token")){
+        toast("Gambar sedang dibuat di Modul 8.");
+        genRun();
+      } else {
+        toast("Prompt masuk ke Modul 8 — isi Langkah 1–2 dulu.");
+        $("panel-gambar").scrollIntoView({behavior:"smooth", block:"start"});
+      }
+    });
+  });
+
+  var GEN_EXAMPLES = [
+    ["Sinta di laundry", "a photorealistic Indonesian woman in her late 20s standing behind the counter of a small laundry shop in the morning, folded clean clothes on the counter, washing machines in a row behind her, soft sunlight through a glass door, calm expression, cinematic, vertical composition"],
+    ["Storyboard 4 panel", "photorealistic storyboard grid, 16:9, exactly 4 equal panels in 2 columns and 2 rows, thin white dividers, same Indonesian woman in a small laundry shop: opening the glass door in morning light, an arrogant customer throwing a laundry bag on the counter, the woman holding an old receipt looking shocked, the woman standing bravely in front of washing machines, cinematic Indonesian TV drama, no text, no labels, no watermark"],
+    ["Potret karakter", "a photorealistic Indonesian woman in her late 20s, long black wavy hair, standing in a bright modern cafe, natural skin texture, soft window light, vertical portrait"],
+    ["Ibu di depan rumah", "a sad elderly Indonesian mother standing at the door of a modest house at dusk, holding a small cloth bag, cinematic lighting, photorealistic, vertical composition"]
+  ];
+  GEN_EXAMPLES.forEach(function(ex){
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = ex[0];
+    chip.addEventListener("click", function(){
+      $("gen-prompt").value = ex[1];
+      genPromptCount();
+      $("gen-prompt").focus();
+    });
+    $("gen-chips").appendChild(chip);
+  });
+
+  $("gen-worker-view").textContent = GEN_WORKER_CODE;
+  $("gen-copy-worker").addEventListener("click", function(){
+    function ok(){ toast("Kode Worker tersalin — tempel di editor Worker, lalu Deploy."); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(GEN_WORKER_CODE).then(ok, function(){ toast("Gagal menyalin otomatis — salin manual dari kotak kode."); });
+    } else { toast("Gagal menyalin otomatis — salin manual dari kotak kode."); }
+  });
+  $("gen-check-worker").addEventListener("click", function(){
+    var base = genWorkerBase();
+    var status = $("gen-worker-status");
+    if (!base){
+      status.textContent = "Isi dulu alamat Worker-nya, contoh: https://generate-gambar.nama-anda.workers.dev";
+      status.className = "gen-status bad";
+      $("gen-worker-url").focus();
+      return;
+    }
+    status.textContent = "Menghubungi Worker…";
+    status.className = "gen-status";
+    fetch(base + "/", {method: "GET"})
+      .then(function(r){ return r.json().catch(function(){ return null; }); })
+      .then(function(data){
+        if (data && data.ok){
+          status.textContent = "✓ Worker hidup dan siap. Lanjut isi Account ID dan token, lalu generate di Langkah 3.";
+          status.className = "gen-status ok";
+        } else {
+          status.textContent = "Worker menjawab, tapi bukan kode jembatan ini. Pastikan kode di Langkah 1 sudah ditempel dan di-Deploy.";
+          status.className = "gen-status bad";
+        }
+      })
+      .catch(function(){
+        status.textContent = "✗ Worker tidak terjangkau. Periksa alamatnya (harus berakhiran .workers.dev) dan pastikan sudah klik Deploy setelah menempel kode.";
+        status.className = "gen-status bad";
+      });
+  });
+  $("gen-prompt").addEventListener("input", genPromptCount);
+  $("gen-steps").addEventListener("input", genQuota);
+  $("gen-model").addEventListener("change", genQuota);
+  $("gen-run").addEventListener("click", genRun);
+  $("gen-again").addEventListener("click", genRun);
+  $("gen-download").addEventListener("click", function(){
+    if (genCurrent < 0) return;
+    var item = genHistory[genCurrent];
+    var ext = item.src.indexOf("data:image/png") === 0 ? "png" : "jpg";
+    var a = document.createElement("a");
+    a.href = item.src;
+    a.download = "gambar-ucha-ai-tools-" + (genCurrent + 1) + "." + ext;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("Gambar berhasil diunduh.");
+  });
+  genPromptCount();
+  genQuota();
 
   /* Generate all outputs on load so every module is ready to copy. */
   Object.keys(GENERATORS).forEach(function(key){ generate(key, true); });
