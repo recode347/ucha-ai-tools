@@ -1,0 +1,2865 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>UCHA AI TOOLS — Suite Prompt Drama AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#100e0c; --bg2:#171310; --card:#1d1915; --card2:#241e18;
+    --line:#332a21; --line2:#453829;
+    --ink:#f5efe6; --muted:#b8a894; --faint:#8a7c68;
+    --amber:#f5a623; --orange:#e86a17; --amber-soft:rgba(245,166,35,.12);
+    --ok:#7bc47f; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(900px 420px at 85% -120px, rgba(232,106,23,.16), transparent 60%),
+      radial-gradient(700px 380px at -10% 0%, rgba(245,166,35,.08), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px 64px}
+
+  /* ---------- Header ---------- */
+  header.top{padding:30px 0 6px}
+  .brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .mark{
+    width:56px;height:56px;flex:0 0 56px;border-radius:15px;
+    background:linear-gradient(140deg,var(--amber),var(--orange));
+    display:grid;place-items:center;
+    box-shadow:0 10px 28px rgba(232,106,23,.35);
+  }
+  .mark svg{width:30px;height:30px}
+  h1{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+  h1 .accent{background:linear-gradient(90deg,var(--amber),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{margin:6px 0 0;color:var(--muted);font-size:15px;max-width:620px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .badge{
+    font-size:12.5px;font-weight:600;color:var(--amber);
+    border:1px solid var(--line2);background:var(--amber-soft);
+    padding:6px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:7px;
+  }
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+
+  /* ---------- Workflow strip ---------- */
+  .flow{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0 8px;
+  }
+  .step{
+    text-align:left;cursor:pointer;font:inherit;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 15px;min-height:44px;transition:border-color .15s,background .15s;
+  }
+  .step:hover{border-color:var(--line2);background:var(--card2)}
+  .step b{display:flex;align-items:center;gap:9px;font-size:14px}
+  .step b span{
+    width:24px;height:24px;flex:0 0 24px;border-radius:8px;display:grid;place-items:center;
+    background:var(--amber-soft);color:var(--amber);font-size:13px;font-weight:800;
+  }
+  .step p{margin:7px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+
+  /* ---------- Tabs ---------- */
+  nav.tabs{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+    margin:22px 0 20px;position:sticky;top:0;z-index:20;
+    padding:10px 0;background:linear-gradient(180deg,var(--bg) 78%,transparent);
+  }
+  .tab{
+    font:inherit;cursor:pointer;text-align:left;color:var(--muted);
+    background:var(--card);border:1px solid var(--line);border-radius:13px;
+    padding:11px 12px;min-height:52px;transition:all .15s;
+  }
+  .tab small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+  .tab strong{display:block;font-size:13.5px;line-height:1.25;margin-top:2px;color:inherit}
+  .tab:hover{border-color:var(--line2);color:var(--ink)}
+  .tab[aria-selected="true"]{
+    background:linear-gradient(150deg,rgba(245,166,35,.18),rgba(232,106,23,.10));
+    border-color:var(--amber);color:var(--ink);
+    box-shadow:0 6px 20px rgba(232,106,23,.18);
+  }
+  .tab[aria-selected="true"] small{color:var(--amber)}
+
+  /* ---------- Panels ---------- */
+  .panel{display:none}
+  .panel.active{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.panel.active{animation:none}html{scroll-behavior:auto}}
+  .panel-head{margin:4px 0 18px;max-width:760px}
+  .panel-head h2{margin:0;font-size:clamp(21px,3.4vw,28px);font-weight:800;letter-spacing:-.01em}
+  .panel-head p{margin:7px 0 0;color:var(--muted);font-size:14.5px}
+  .panel-head p b{color:var(--amber);font-weight:700}
+
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h3{margin:0 0 4px;font-size:15px;font-weight:800}
+  .card .sub{margin:0 0 16px;font-size:12.5px;color:var(--faint)}
+
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+  label .hint{font-weight:500;color:var(--faint);font-size:12px}
+  input[type="text"],input[type="number"],select,textarea{
+    width:100%;font:inherit;font-size:14.5px;color:var(--ink);
+    background:var(--bg2);border:1px solid var(--line);border-radius:11px;
+    padding:11px 13px;min-height:44px;outline:none;transition:border-color .15s;
+  }
+  textarea{resize:vertical;line-height:1.55}
+  input:focus,select:focus,textarea:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23f5a623' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+  button.btn{
+    font:inherit;font-weight:700;font-size:14px;cursor:pointer;border-radius:11px;
+    padding:12px 18px;min-height:46px;border:1px solid var(--line2);
+    background:var(--card2);color:var(--ink);display:inline-flex;align-items:center;gap:8px;
+    transition:all .15s;
+  }
+  button.btn:hover{border-color:var(--amber)}
+  button.btn.primary{
+    background:linear-gradient(140deg,var(--amber),var(--orange));
+    border-color:transparent;color:#1c1206;flex:1;justify-content:center;
+    box-shadow:0 8px 22px rgba(232,106,23,.28);
+  }
+  button.btn.primary:hover{filter:brightness(1.07)}
+  button.btn svg{width:16px;height:16px;flex:0 0 16px}
+
+  .out-card{position:sticky;top:96px}
+  .out-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .count{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+  textarea.output{
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;line-height:1.65;
+    min-height:430px;background:#14100d;
+  }
+  .out-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .out-actions .btn{justify-content:center}
+  .note{font-size:12.5px;color:var(--faint);margin:12px 2px 0;line-height:1.5}
+  .note b{color:var(--muted)}
+
+  /* ---------- Ganti Kostum ---------- */
+  .stack{display:grid;gap:18px}
+  .upload{
+    display:flex;flex-direction:column;gap:10px;
+    border:1px dashed var(--line2);border-radius:12px;padding:14px;background:var(--bg2);
+  }
+  .upload input[type="file"]{width:100%;color:var(--muted);font-size:13.5px;font:inherit}
+  .upload input[type="file"]::file-selector-button{
+    font:inherit;font-weight:700;font-size:13px;cursor:pointer;
+    background:var(--card2);color:var(--ink);border:1px solid var(--line2);
+    border-radius:9px;padding:8px 14px;margin-right:10px;min-height:38px;
+  }
+  .preview{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+  .preview .hint{font-size:12.5px;color:var(--faint)}
+  .preview img{border:1px solid var(--line);border-radius:9px;background:#14100d}
+  .preview img.main{width:100%;max-height:260px;object-fit:contain}
+  .preview img.thumb{width:88px;height:88px;object-fit:cover}
+  table.costume{width:100%;border-collapse:collapse;margin-top:6px}
+  table.costume th{
+    font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--amber);text-align:left;padding:8px 8px 8px 0;
+  }
+  table.costume td{padding:8px 8px 8px 0;vertical-align:top;border-top:1px solid var(--line)}
+  table.costume td:first-child{width:17%;font-weight:700;font-size:14px;padding-top:18px}
+  table.costume td:last-child{padding-right:0}
+  table.costume textarea{min-height:66px}
+  button.btn.danger{border-color:#6e3a44;color:#ffb3c2;background:rgba(110,58,68,.14)}
+  button.btn.danger:hover{border-color:#a34a5a}
+  .g-status{font-size:13px;color:var(--ok);min-height:20px;margin:10px 2px 0;line-height:1.5}
+  @media (max-width:640px){
+    table.costume thead{display:none}
+    table.costume,table.costume tbody,table.costume tr,table.costume td{display:block;width:100%}
+    table.costume tr{border-top:1px solid var(--line);padding:12px 0 4px}
+    table.costume td{border-top:0;padding:0 0 10px}
+    table.costume td:first-child{width:100%;padding:0 0 8px;color:var(--amber)}
+  }
+
+  /* ---------- Wajah Karakter 4 Panel ---------- */
+  .section-title{display:flex;align-items:center;gap:9px;margin:22px 0 12px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+  .section-title .num{background:var(--amber-soft);color:var(--amber);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:800}
+  .section-title h4{font-size:14px;margin:0;font-weight:800}
+  .anat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .anat-grid .field{margin-bottom:0}
+  .custom{display:none;margin-top:7px}
+  .custom.show{display:block}
+  .checkline{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:13px;line-height:1.5;margin:12px 0;cursor:pointer}
+  .checkline input{margin-top:3px;width:18px;height:18px;flex:0 0 18px;accent-color:var(--amber)}
+  .checkline b{color:var(--ink)}
+  .w-status{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--ok);white-space:nowrap}
+  .w-status.warn{color:#ffb86b}
+  @media (max-width:560px){.anat-grid{grid-template-columns:1fr}}
+
+
+  /* ---------- Full Body 3 Panel (Character Body Reference Generator V1.2) ---------- */
+  .fb-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+  .fb-cardhead{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .fb-cardhead .num{background:var(--amber-soft);color:var(--amber);border-radius:9px;width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;font-size:12px;font-weight:800}
+  .fb-cardhead h3{margin:3px 0 3px}
+  .fb-cardhead .sub{margin:0}
+  .tag{display:inline-block;background:var(--amber-soft);color:var(--amber);border:1px solid var(--line2);border-radius:6px;padding:1px 7px;font-size:10px;font-weight:800;letter-spacing:.05em;vertical-align:2px}
+  .upload.fb-upload{flex-direction:row;align-items:center;gap:15px}
+  .fb-uploadcopy{min-width:0}
+  .fb-uploadcopy strong{display:block;font-size:13.5px}
+  .fb-uploadcopy span{display:block;color:var(--faint);font-size:12px;margin:3px 0 8px}
+  img.fb-preview{width:84px;height:84px;flex:0 0 84px;object-fit:cover;border-radius:10px;background:#14100d;border:1px solid var(--line);display:none}
+  img.fb-preview.show{display:block}
+  .field.full{grid-column:1/-1}
+  .fb-status{font-size:11.5px;font-weight:800;letter-spacing:.03em;color:var(--ok);text-align:right}
+  .fb-status.warn{color:#ffb86b}
+  .fb-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .fb-actions .btn{justify-content:center}
+  .fb-actions .wide{grid-column:1/-1}
+  .notice{border:1px solid #665b37;background:rgba(102,91,55,.16);color:#e8d9a9;border-radius:11px;padding:11px 13px;font-size:12px;line-height:1.55;margin-top:12px}
+  .fb-standard{font-size:13px;color:var(--muted);line-height:1.9;margin:0}
+  @media (max-width:920px){.fb-grid{grid-template-columns:1fr}}
+  @media (max-width:560px){
+    .upload.fb-upload{flex-direction:column;align-items:flex-start}
+    .fb-actions{grid-template-columns:1fr}
+    .fb-actions .wide{grid-column:auto}
+  }
+
+  /* ---------- Klip Drama format A-L ---------- */
+  #out-klip{min-height:660px}
+  .k-dialog-row{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg2)}
+  .k-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .k-dialog-head b{font-size:13px;color:var(--amber)}
+  button.btn.small{padding:7px 12px;min-height:38px;font-size:12.5px}
+  .k-l-note{font-size:13px;color:var(--muted);line-height:1.65;margin:0}
+  @media (max-width:920px){#out-klip{min-height:440px}}
+
+  /* ---------- Generate Gambar (Cloudflare Workers AI) ---------- */
+  button.btn:disabled{opacity:.55;cursor:wait}
+  button.btn.gen-img{background:linear-gradient(140deg,#7bc47f,#2e8b57);border-color:transparent;color:#0d1f12;justify-content:center}
+  button.btn.gen-img:hover{filter:brightness(1.08);border-color:transparent}
+  .out-actions.three{grid-template-columns:1fr 1fr 1fr}
+  @media (max-width:560px){.out-actions.three{grid-template-columns:1fr}}
+  input[type="password"],input[type="url"]{
+    width:100%;font:inherit;font-size:14.5px;color:var(--ink);
+    background:var(--bg2);border:1px solid var(--line);border-radius:11px;
+    padding:11px 13px;min-height:44px;outline:none;
+  }
+  input[type="password"]:focus,input[type="url"]:focus{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+  .gen-guide{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:6px 16px 14px;margin-bottom:14px}
+  .gen-guide summary{cursor:pointer;font-weight:700;font-size:14px;padding:10px 0;color:var(--amber)}
+  .gen-guide ol{margin:4px 0 10px;padding-left:20px;color:var(--muted);font-size:13.5px;line-height:1.65}
+  .gen-guide p{color:var(--muted);font-size:13.5px;line-height:1.6}
+  pre.gen-code{
+    font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11.5px;line-height:1.55;
+    background:#14100d;border:1px solid var(--line);border-radius:11px;
+    padding:13px;max-height:280px;overflow:auto;white-space:pre;color:#d8cbb4;
+  }
+  .gen-inline{display:flex;gap:9px}
+  .gen-inline input{flex:1;min-width:0}
+  .gen-status{font-size:12.5px;color:var(--faint);margin:7px 2px 0;line-height:1.5}
+  .gen-status.ok{color:var(--ok)} .gen-status.bad{color:#ffb3c2}
+  .gen-error{
+    border:1px solid #6e3a44;background:rgba(110,58,68,.16);color:#ffd7de;
+    border-radius:11px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin:14px 0 0;
+  }
+  .gen-error[hidden]{display:none}
+  .slider-row{display:flex;align-items:center;gap:14px}
+  .slider-row input[type="range"]{flex:1;accent-color:var(--amber);min-height:44px}
+  .slider-val{font-weight:800;font-size:18px;min-width:2ch;text-align:center;color:var(--amber)}
+  .gen-frame{
+    border:1px dashed var(--line2);border-radius:14px;background:#14100d;
+    min-height:340px;display:grid;place-items:center;overflow:hidden;
+  }
+  .gen-frame img{width:100%;height:auto;display:block}
+  .gen-empty{text-align:center;color:var(--muted);padding:30px 24px;max-width:380px;font-size:14px;line-height:1.6}
+  .gen-spinner{
+    width:44px;height:44px;border-radius:50%;margin:0 auto 14px;
+    border:4px solid var(--line2);border-top-color:var(--amber);
+    animation:gen-spin .8s linear infinite;
+  }
+  @keyframes gen-spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.gen-spinner{animation:none}}
+  .gen-meta{font-size:12.5px;color:var(--muted);line-height:1.6;margin:12px 2px 0;overflow-wrap:anywhere}
+  .gen-history{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+  .gen-history button{padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#14100d;cursor:pointer;width:76px;height:76px}
+  .gen-history button[aria-current="true"]{border-color:var(--amber)}
+  .gen-history img{width:100%;height:100%;object-fit:cover;display:block}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);background:var(--card2);border:1px solid var(--line2);border-radius:999px;padding:8px 13px;min-height:40px;cursor:pointer;text-align:left}
+  .chip:hover{color:var(--ink);border-color:var(--amber)}
+
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:13px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  footer b{color:var(--muted)}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;
+    background:#2a2118;color:var(--ink);border:1px solid var(--amber);
+    padding:12px 20px;border-radius:16px;font-size:14px;font-weight:700;
+    box-shadow:0 14px 34px rgba(0,0,0,.5);transition:all .22s ease;max-width:92vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:920px){
+    .grid{grid-template-columns:1fr}
+    .out-card{position:static}
+    textarea.output{min-height:340px}
+    nav.tabs{grid-template-columns:repeat(3,1fr)}
+    .flow{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 14px 52px}
+    .row2,.row3{grid-template-columns:1fr}
+    .row2.keep{grid-template-columns:1fr 1fr}
+    nav.tabs{grid-template-columns:repeat(2,1fr)}
+    .card{padding:16px}
+    .brand{gap:12px}
+    .mark{width:48px;height:48px;flex-basis:48px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 9.5h18M5.2 4.6l2.2 4.4M10.4 4.6l2.2 4.4M15.6 4.6l2.2 4.4" stroke="#1c1206" stroke-width="2.1" stroke-linecap="round"/><rect x="3" y="9.5" width="18" height="10" rx="2" stroke="#1c1206" stroke-width="2.1"/><path d="M10.2 12.6l4.6 2.4-4.6 2.4z" fill="#1c1206"/></svg>
+      </div>
+      <div>
+        <h1>UCHA <span class="accent">AI TOOLS</span></h1>
+        <p class="tagline">Suite prompt untuk drama AI Anda: isi form, buat prompt, lalu salin ke Google Flow — atau buka Generate Gambar untuk membuat gambarnya langsung, tanpa API key.</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge"><i></i> Berjalan lokal di browser</span>
+      <span class="badge">8 modul siap pakai</span>
+      <span class="badge">Format Flow 9:16 &middot; 10 detik &middot; 360p</span>
+      <span class="badge">Generate Gambar tanpa API key</span>
+    </div>
+
+    <div class="flow" aria-label="Alur kerja">
+      <button type="button" class="step" data-goto="wajah"><b><span>1</span>Wajah dulu</b><p>Buat lembar referensi wajah 4 panel, simpan sebagai NamaWajah4Panel.jpg</p></button>
+      <button type="button" class="step" data-goto="fullbody"><b><span>2</span>Full body</b><p>Lembar 3 panel depan, samping 45&deg;, belakang untuk kostum</p></button>
+      <button type="button" class="step" data-goto="klip"><b><span>3</span>Render klip</b><p>Storyboard untuk acuan, lalu master prompt klip format A&ndash;L</p></button>
+      <button type="button" class="step" data-goto="caption"><b><span>4</span>Upload</b><p>Caption &amp; hashtag siap tempel untuk platform pilihan</p></button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Modul UCHA AI TOOLS">
+    <button type="button" class="tab" role="tab" data-tab="wajah" aria-selected="true"><small>Modul 1</small><strong>Wajah Karakter</strong></button>
+    <button type="button" class="tab" role="tab" data-tab="fullbody" aria-selected="false"><small>Modul 2</small><strong>Full Body 3 Panel</strong></button>
+    <button type="button" class="tab" role="tab" data-tab="storyboard" aria-selected="false"><small>Modul 3</small><strong>Storyboard</strong></button>
+    <button type="button" class="tab" role="tab" data-tab="klip" aria-selected="false"><small>Modul 4</small><strong>Klip Drama 10 Detik</strong></button>
+    <button type="button" class="tab" role="tab" data-tab="musik" aria-selected="false"><small>Modul 5</small><strong>Music Video</strong></button>
+    <button type="button" class="tab" role="tab" data-tab="caption" aria-selected="false"><small>Modul 6</small><strong>Caption &amp; Hashtag</strong></button>
+    <button type="button" class="tab" role="tab" data-tab="kostum" aria-selected="false"><small>Modul 7</small><strong>👗 Ganti Kostum</strong></button>
+    <button type="button" class="tab" role="tab" data-tab="gambar" aria-selected="false"><small>Modul 8</small><strong>🎨 Generate Gambar</strong></button>
+  </nav>
+
+  <!-- ============ 1. WAJAH KARAKTER 4 PANEL ============ -->
+  <section class="panel active" id="panel-wajah" role="tabpanel">
+    <div class="panel-head">
+      <h2>Wajah Karakter 4 Panel</h2>
+      <p>Master prompt satu lembar referensi wajah dengan <b>empat sudut pandang</b> dari karakter yang sama: depan 0&deg;, tiga perempat kiri 45&deg;, tiga perempat kanan 45&deg;, dan profil samping 90&deg; dalam satu kanvas. Ini fondasi konsistensi karakter di semua klip.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Identitas dan anatomi karakter</h3>
+        <p class="sub">Pilih satu karakteristik untuk setiap bagian. Kolom yang tidak dipilih akan dilewati. Contoh Dian sudah terisi — ganti dengan karakter Anda.</p>
+
+        <div class="section-title"><span class="num">A</span><h4>Identitas karakter</h4></div>
+        <div class="row2">
+          <div class="field"><label for="w-nama">Nama karakter</label><input type="text" id="w-nama" value="dian" placeholder="Contoh: Maya Anggraini"></div>
+          <div class="field"><label for="w-gender">Jenis kelamin</label>
+            <select id="w-gender"><option selected>Perempuan</option><option>Laki-laki</option><option>Netral / tidak ditentukan</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="w-usia">Usia terlihat</label><input type="text" id="w-usia" value="25 tahun" placeholder="Contoh: 35 tahun"></div>
+          <div class="field"><label for="w-latar">Latar penampilan</label>
+            <select id="w-latar">
+              <option selected>Indonesia / Asia Tenggara</option>
+              <option value="">-- Pilih --</option>
+              <option>Asia Timur</option>
+              <option>Asia Selatan</option>
+              <option>Timur Tengah</option>
+              <option>Eropa</option>
+              <option>Afrika</option>
+              <option>Amerika Latin</option>
+              <option>Campuran / multietnis</option>
+              <option>Tidak ditentukan</option>
+            </select></div>
+        </div>
+        <div class="field"><label for="w-kepribadian">Kepribadian dan kesan visual <span class="hint">opsional</span></label>
+          <textarea id="w-kepribadian" rows="2" placeholder="Contoh: elegan, tenang, tegas, hangat, berwibawa..."></textarea></div>
+
+        <div class="section-title"><span class="num">B</span><h4>Struktur dasar wajah</h4></div>
+        <div class="anat-grid" id="w-basic"></div>
+
+        <div class="section-title"><span class="num">C</span><h4>Mata dan alis</h4></div>
+        <div class="anat-grid" id="w-eyes"></div>
+
+        <div class="section-title"><span class="num">D</span><h4>Hidung dan pipi</h4></div>
+        <div class="anat-grid" id="w-nose"></div>
+
+        <div class="section-title"><span class="num">E</span><h4>Mulut dan telinga</h4></div>
+        <div class="anat-grid" id="w-mouthEars"></div>
+
+        <div class="section-title"><span class="num">F</span><h4>Kulit dan rambut</h4></div>
+        <div class="anat-grid" id="w-skin"></div>
+
+        <div class="section-title"><span class="num">G</span><h4>Ciri khas wajah</h4></div>
+        <div class="anat-grid" id="w-marks"></div>
+
+        <div class="section-title"><span class="num">H</span><h4>Pengaturan gambar</h4></div>
+        <div class="row2">
+          <div class="field"><label for="w-ratio">Rasio gambar keseluruhan</label>
+            <select id="w-ratio">
+              <option value="1:1 (persegi)">1:1 (persegi)</option>
+              <option value="4:5 (portrait)">4:5 (portrait)</option>
+              <option value="3:4 (portrait)">3:4 (portrait)</option>
+              <option value="9:16 (vertical)">9:16 (vertical)</option>
+              <option value="16:9 (landscape)" selected>16:9 (landscape)</option>
+              <option value="3:2 (landscape)">3:2 (landscape)</option>
+              <option value="4:3 (landscape)">4:3 (landscape)</option>
+              <option value="2:1 (panoramic)">2:1 (panoramic)</option>
+            </select></div>
+          <div class="field"><label for="w-expression">Ekspresi</label>
+            <select id="w-expression">
+              <option selected>Netral dan rileks</option>
+              <option>Ramah dengan senyum sangat tipis</option>
+              <option>Serius dan tenang</option>
+              <option>Sesuai deskripsi karakter</option>
+            </select></div>
+        </div>
+        <label class="checkline">
+          <input type="checkbox" id="w-strict" checked>
+          <span><b>Strict Face Anatomy &amp; Identity Lock</b><br>Kunci bentuk, proporsi, dan seluruh ciri anatomi yang dipilih pada keempat panel.</span>
+        </label>
+        <label class="checkline">
+          <input type="checkbox" id="w-front" checked>
+          <span><b>Front View Lock</b><br>Pastikan panel pertama menghadap lurus ke depan. Tiga panel berikutnya tetap mengikuti sudut pandangnya masing-masing.</span>
+        </label>
+
+        <div class="actions">
+          <button type="button" class="btn primary" data-gen="wajah">&#10022; Buat Master Prompt</button>
+          <button type="button" class="btn" id="w-copy-data">Salin data karakter</button>
+          <button type="button" class="btn" data-example="wajah">Isi Contoh Dian</button>
+          <button type="button" class="btn danger" id="w-reset">Reset semua</button>
+        </div>
+        <p class="note">Tips: gunakan pilihan dropdown untuk membangun anatomi wajah. Pilih &ldquo;Isi sendiri...&rdquo; jika ciri karakter tidak tersedia dalam daftar.</p>
+      </div>
+
+      <div class="card out-card">
+        <div class="out-head"><h3>Master prompt</h3><span class="w-status" id="w-status">MENUNGGU INPUT</span></div>
+        <p class="sub">Prompt empat panel siap disalin ke generator gambar AI. <span class="count" id="count-wajah"></span></p>
+        <textarea class="output" id="out-wajah" aria-label="Hasil master prompt wajah karakter 4 panel" placeholder="Master prompt akan muncul di sini setelah Anda menekan tombol &ldquo;Buat Master Prompt&rdquo;."></textarea>
+        <div class="out-actions three">
+          <button type="button" class="btn" data-copy="wajah">Salin master prompt</button>
+          <button type="button" class="btn" data-download="wajah">Unduh .TXT</button>
+          <button type="button" class="btn gen-img" data-genimg="wajah">🎨 Generate Gambar</button>
+        </div>
+        <p class="note">Rasio yang dipilih berlaku untuk <b>keseluruhan kanvas</b>, bukan masing-masing panel. Simpan hasilnya sebagai <b>NamaWajah4Panel.jpg</b>; panel depannya bisa dipotong persegi menjadi <b>NamaWajah.jpg</b> untuk chip pertama di Flow.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. FULL BODY 3 PANEL (Character Body Reference Generator V1.2) ============ -->
+  <section class="panel" id="panel-fullbody" role="tabpanel">
+    <div class="panel-head">
+      <h2>Full Body 3 Panel</h2>
+      <p>Character Body Reference Generator V1.2: buat master prompt bahasa Inggris untuk satu lembar referensi tubuh <b>tepat tiga panel</b> — depan, samping 45&deg;, dan belakang. <b>Unggah referensi wajah dulu</b> sebagai sumber identitas, lalu tentukan bentuk tubuh dan kostum lewat dropdown atau deskripsi sendiri. Contoh Rin kasual putih sudah terisi.</p>
+    </div>
+    <div class="grid fb-grid">
+      <div class="stack">
+
+        <div class="card">
+          <div class="fb-cardhead"><span class="num">01</span><div><h3>Referensi Wajah <span class="tag">WAJIB</span></h3><p class="sub">Unggah close-up wajah tampak depan sebagai sumber identitas karakter.</p></div></div>
+          <div class="upload fb-upload">
+            <img id="fb-facePreview" class="fb-preview" alt="Pratinjau referensi wajah">
+            <div class="fb-uploadcopy">
+              <strong>Gambar referensi wajah karakter</strong>
+              <span>Gunakan satu foto yang jelas, menghadap depan, tidak tertutup aksesori.</span>
+              <input type="file" id="fb-faceFile" accept="image/*" aria-label="Unggah gambar referensi wajah karakter">
+            </div>
+          </div>
+          <label class="checkline">
+            <input type="checkbox" id="fb-faceLock" checked>
+            <span>Kunci identitas wajah secara ketat. Wajah, anatomi, usia terlihat, warna kulit, garis rambut, dan gaya rambut harus mengikuti gambar referensi.</span>
+          </label>
+          <p class="note">Catatan: gambar hanya ditampilkan sebagai pratinjau lokal. Saat membuat gambar di generator AI, unggah juga file wajah yang sama sebagai image reference.</p>
+        </div>
+
+        <div class="card">
+          <div class="fb-cardhead"><span class="num">02</span><div><h3>Identitas &amp; Karakteristik Fisik</h3><p class="sub">Isi atribut dasar. Pilih opsi yang tersedia atau pilih &ldquo;Isi sendiri&rdquo;.</p></div></div>
+          <div class="anat-grid">
+            <div class="field"><label for="fb-charName">Nama / kode karakter</label>
+              <input type="text" id="fb-charName" value="rin" placeholder="Contoh: RINA-01"></div>
+            <div class="field"><label for="fb-gender">Jenis kelamin tampilan</label><select id="fb-gender"><option value="">Pilih jenis kelamin</option><option selected>Perempuan</option><option>Laki-laki</option><option>Androgini</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-genderCustom" placeholder="Tulis jenis kelamin tampilan" aria-label="Isi sendiri Jenis kelamin tampilan"></div><div class="field"><label for="fb-age">Usia karakter</label><select id="fb-age"><option value="">Pilih rentang usia</option><option selected>18–24 tahun</option><option>25–30 tahun</option><option>31–35 tahun</option><option>36–40 tahun</option><option>41–45 tahun</option><option>46–50 tahun</option><option>51–60 tahun</option><option>61–70 tahun</option><option>Di atas 70 tahun</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-ageCustom" placeholder="Contoh: 28 tahun" aria-label="Isi sendiri Usia karakter"></div><div class="field"><label for="fb-height">Tinggi badan</label><select id="fb-height"><option value="">Pilih tinggi badan</option><option>150 cm</option><option>155 cm</option><option>160 cm</option><option>165 cm</option><option>170 cm</option><option selected>175 cm</option><option>180 cm</option><option>185 cm</option><option>190 cm</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-heightCustom" placeholder="Contoh: 172 cm" aria-label="Isi sendiri Tinggi badan"></div><div class="field"><label for="fb-weight">Berat badan (opsional)</label><select id="fb-weight"><option value="">Tidak ditentukan</option><option>45–50 kg</option><option>51–55 kg</option><option>56–60 kg</option><option>61–65 kg</option><option>66–70 kg</option><option selected>71–75 kg</option><option>76–80 kg</option><option>81–90 kg</option><option>91–100 kg</option><option>Di atas 100 kg</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-weightCustom" placeholder="Contoh: 63 kg" aria-label="Isi sendiri Berat badan (opsional)"></div><div class="field"><label for="fb-skin">Warna kulit tubuh</label><select id="fb-skin"><option value="">Ikuti referensi wajah / pilih</option><option selected>Putih terang dengan undertone hangat</option><option>Putih gading</option><option>Kuning langsat</option><option>Sawo matang terang</option><option>Sawo matang</option><option>Cokelat medium</option><option>Cokelat gelap</option><option>Gelap</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-skinCustom" placeholder="Jelaskan warna dan undertone kulit" aria-label="Isi sendiri Warna kulit tubuh"></div><div class="field"><label for="fb-body">Tipe / bentuk tubuh</label><select id="fb-body"><option value="">Pilih bentuk tubuh</option><option>Ramping dan proporsional</option><option>Curvy – lekuk tubuh seimbang</option><option>Langsing atletis</option><option>Atletis dan berotot</option><option>Proporsional sedang</option><option>Berisi dengan lekuk alami</option><option>Berisi / plus-size</option><option>Besar dan kekar</option><option>Petite / mungil</option><option>Usia lanjut, tubuh sedikit membungkuk alami</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-bodyCustom" placeholder="Jelaskan bentuk tubuh secara spesifik" aria-label="Isi sendiri Tipe / bentuk tubuh"></div><div class="field"><label for="fb-bodyCurvy">Tipe / bentuk tubuh curvy</label><select id="fb-bodyCurvy"><option value="">-- Tidak dipilih --</option><option value="Soft Curvy – lekuk tubuh lembut dan natural">Soft Curvy – lekuk tubuh lembut dan natural</option><option value="Curvy – lekuk tubuh seimbang">Curvy – lekuk tubuh seimbang</option><option value="Hourglass Curvy – pinggang ramping, dada dan pinggul berisi" selected>Hourglass Curvy – pinggang ramping, dada dan pinggul berisi</option><option value="Full Curvy – tubuh berisi dengan lekuk tegas">Full Curvy – tubuh berisi dengan lekuk tegas</option><option value="Pear Curvy – pinggul lebih lebar daripada bahu">Pear Curvy – pinggul lebih lebar daripada bahu</option><option value="Apple Curvy – volume tubuh dominan di bagian perut">Apple Curvy – volume tubuh dominan di bagian perut</option><option value="Athletic Curvy – tubuh berlekuk dengan otot proporsional">Athletic Curvy – tubuh berlekuk dengan otot proporsional</option><option value="Petite Curvy – tubuh mungil dengan lekuk jelas">Petite Curvy – tubuh mungil dengan lekuk jelas</option><option value="Plus Size Curvy – tubuh besar dengan lekuk terlihat">Plus Size Curvy – tubuh besar dengan lekuk terlihat</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-bodyCurvyCustom" placeholder="Jelaskan bentuk tubuh curvy secara spesifik" aria-label="Isi sendiri Tipe / bentuk tubuh curvy"></div><div class="field"><label for="fb-posture">Postur tubuh</label><select id="fb-posture"><option value="">Pilih postur</option><option>Tegak dan seimbang</option><option>Tegap dan percaya diri</option><option>Santai dan natural</option><option>Bahu sedikit turun, rileks</option><option>Sedikit membungkuk karena usia</option><option>Postur atletis</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-postureCustom" placeholder="Jelaskan postur tubuh" aria-label="Isi sendiri Postur tubuh"></div><div class="field"><label for="fb-proportion">Proporsi tubuh</label><select id="fb-proportion"><option value="">Pilih proporsi</option><option selected>Proporsi realistis dan anatomis</option><option>Kaki relatif panjang, torso seimbang</option><option>Torso relatif panjang, kaki seimbang</option><option>Bahu lebar dan pinggang proporsional</option><option>Bahu sempit dan rangka tubuh kecil</option><option>Proporsi tubuh dewasa rata-rata</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-proportionCustom" placeholder="Jelaskan proporsi tubuh" aria-label="Isi sendiri Proporsi tubuh"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="fb-cardhead"><span class="num">03</span><div><h3>Kostum / Pakaian</h3><p class="sub">Tentukan pakaian lengkap. Detail ini akan dikunci sama pada ketiga panel.</p></div></div>
+          <div class="anat-grid">
+            <div class="field"><label for="fb-outfit">Gaya / kategori pakaian</label><select id="fb-outfit"><option value="">Pilih kategori pakaian</option><option selected>Kasual sehari-hari</option><option>Formal kantor</option><option>Smart casual</option><option>Elegan / mewah</option><option>Tradisional Indonesia</option><option>Muslim / modest wear</option><option>Seragam sekolah</option><option>Seragam kerja / profesi</option><option>Busana pesta</option><option>Olahraga</option><option>Rumahan</option><option>Jas / setelan formal</option><option>Gaun</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-outfitCustom" placeholder="Jelaskan kategori pakaian" aria-label="Isi sendiri Gaya / kategori pakaian"></div><div class="field"><label for="fb-top">Atasan</label><select id="fb-top"><option value="">Pilih atasan</option><option>Kemeja lengan panjang</option><option>Kemeja lengan pendek</option><option>Blus lengan panjang</option><option>Blus lengan pendek</option><option>Kaos polos</option><option>Polo shirt</option><option>Atasan tunik</option><option>Blazer</option><option>Jas formal</option><option>Kebaya</option><option>Gamis</option><option>Dress / gaun terusan</option><option>Jaket</option><option>Sweater</option><option>Hoodie</option><option value="Kaos slim fit – pas di badan dengan sedikit ruang, mengikuti bentuk tubuh secara natural">Kaos slim fit</option><option value="Kaos body fit – melekat pada tubuh dan menonjolkan siluet tubuh">Kaos body fit</option><option value="Kaos stretch ketat – bahan elastis yang mengikuti lekukan tubuh secara presisi" selected>Kaos stretch ketat</option><option value="Kaos fitted crop – kaos ketat dengan panjang sebatas pinggang">Kaos Fitted Crop</option><option value="Kaos compression fit – sangat pas dan melekat pada tubuh seperti lapisan kedua">Kaos compression fit</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-topCustom" placeholder="Deskripsikan atasan" aria-label="Isi sendiri Atasan"></div><div class="field"><label for="fb-bottom">Bawahan</label><select id="fb-bottom"><option value="">Pilih bawahan</option><option>Celana bahan panjang</option><option>Celana jeans panjang</option><option>Celana chino</option><option>Celana kulot</option><option>Rok panjang</option><option>Rok selutut</option><option>Rok midi</option><option>Legging panjang</option><option>Celana pendek selutut</option><option>Bagian bawah gaun / dress</option><option>Kain / sarung</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-bottomCustom" placeholder="Deskripsikan bawahan" aria-label="Isi sendiri Bawahan"></div><div class="field"><label for="fb-skirtStyle">Jenis Rok (Skirt Style)</label><select id="fb-skirtStyle"><option value="">-- Pilih jenis rok --</option><option value="Rok mini – panjang jelas di atas lutut">Rok mini</option><option value="Rok pendek – panjang beberapa sentimeter di atas lutut">Rok pendek di atas lutut</option><option value="Rok A-line pendek – potongan melebar berbentuk A, panjang di atas lutut">Rok A-line pendek</option><option value="Rok span pendek – potongan lurus mengikuti bentuk tubuh, panjang di atas lutut">Rok span pendek</option><option value="Rok lipit pendek – memiliki detail lipit, panjang di atas lutut">Rok lipit pendek</option><option value="Rok plisket pendek – memiliki lipatan halus, panjang di atas lutut">Rok plisket pendek</option><option value="Rok denim pendek – berbahan denim, panjang di atas lutut">Rok denim pendek</option><option value="Micro mini skirt – rok sangat pendek dengan panjang jauh di atas lutut, memiliki potongan mini yang tegas">Rok micro mini</option><option value="Ultra mini skirt – rok ultra pendek dengan panjang hanya menutupi area pinggul hingga paha bagian atas" selected>Rok ultra mini</option><option value="Fitted micro mini skirt – rok sangat pendek dengan potongan pas mengikuti bentuk tubuh">Rok micro mini ketat</option><option value="Flared micro mini skirt – rok sangat pendek dengan potongan melebar">Rok micro mini melebar</option><option value="Pleated micro mini skirt – rok sangat pendek dengan detail lipit">Rok micro mini lipit</option><option value="Denim micro mini skirt – rok denim sangat pendek dengan potongan mini">Rok denim micro mini</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-skirtStyleCustom" placeholder="Deskripsikan jenis rok" aria-label="Isi sendiri Jenis Rok (Skirt Style)"></div><div class="field"><label for="fb-color">Warna utama pakaian</label><select id="fb-color"><option value="">Pilih warna</option><option>Hitam</option><option selected>Putih</option><option>Abu-abu</option><option>Navy / biru tua</option><option>Biru muda</option><option>Cokelat</option><option>Beige / krem</option><option>Ivory</option><option>Merah marun</option><option>Merah</option><option>Hijau olive</option><option>Hijau tua</option><option>Pastel lembut</option><option>Warna kombinasi</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-colorCustom" placeholder="Tulis warna pakaian secara spesifik" aria-label="Isi sendiri Warna utama pakaian"></div><div class="field"><label for="fb-fabric">Bahan kain</label><select id="fb-fabric"><option value="">Pilih bahan</option><option>Katun</option><option>Linen</option><option>Denim</option><option>Wol</option><option>Polyester berkualitas</option><option>Satin</option><option>Sifon</option><option>Brokat</option><option>Rajut / knit</option><option>Leather / kulit</option><option selected>Campuran kain realistis</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-fabricCustom" placeholder="Tulis bahan dan karakter teksturnya" aria-label="Isi sendiri Bahan kain"></div><div class="field"><label for="fb-fit">Potongan / fit pakaian</label><select id="fb-fit"><option value="">Pilih potongan</option><option>Regular fit</option><option>Slim fit</option><option>Tailored fit</option><option>Loose fit</option><option>Oversized</option><option>Fitted mengikuti bentuk tubuh secara wajar</option><option>Modest fit, tidak ketat</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-fitCustom" placeholder="Jelaskan potongan pakaian" aria-label="Isi sendiri Potongan / fit pakaian"></div><div class="field"><label for="fb-length">Panjang / detail pakaian</label><select id="fb-length"><option value="">Pilih panjang / detail</option><option>Lengan panjang, panjang standar</option><option>Lengan digulung sampai siku</option><option>Lengan pendek</option><option>Tunik menutup pinggul</option><option>Atasan sampai pinggang</option><option>Rok / gaun sampai mata kaki</option><option>Celana panjang sampai mata kaki</option><option>Detail minimalis tanpa motif</option><option>Motif sederhana dan elegan</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-lengthCustom" placeholder="Jelaskan panjang dan detail pakaian" aria-label="Isi sendiri Panjang / detail pakaian"></div><div class="field"><label for="fb-shoes">Alas kaki</label><select id="fb-shoes"><option value="">Pilih alas kaki</option><option>Sepatu pantofel formal</option><option>Sepatu kulit kasual</option><option>Sneakers polos</option><option selected>Sepatu olahraga</option><option>Flat shoes</option><option>Heels</option><option>Sandal</option><option>Boots</option><option>Sepatu sekolah hitam</option><option>Tanpa alas kaki</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-shoesCustom" placeholder="Deskripsikan alas kaki" aria-label="Isi sendiri Alas kaki"></div><div class="field"><label for="fb-accessory">Aksesori</label><select id="fb-accessory"><option value="">Tidak ada / tentukan</option><option>Tanpa aksesori</option><option>Jam tangan sederhana</option><option>Jam tangan dan cincin sederhana</option><option>Anting kecil</option><option>Kalung sederhana</option><option>Ikat pinggang</option><option>Hijab polos</option><option>Kacamata</option><option>Aksesori profesional minimalis</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-accessoryCustom" placeholder="Jelaskan aksesori secara spesifik" aria-label="Isi sendiri Aksesori"></div>
+            <div class="field full"><label for="fb-costumeNotes">Detail kostum tambahan (opsional)</label>
+              <textarea id="fb-costumeNotes" rows="3" placeholder="Contoh: kemeja dimasukkan rapi ke dalam celana, kancing tertutup, tanpa logo, tanpa tulisan, jahitan dan lipatan kain realistis."></textarea></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="fb-cardhead"><span class="num">04</span><div><h3>Pengaturan Hasil &amp; Kunci Konsistensi</h3><p class="sub">Standar lembar karakter tiga panel sesuai template yang kamu berikan.</p></div></div>
+          <div class="anat-grid">
+            <div class="field"><label for="fb-ratio">Rasio gambar</label><select id="fb-ratio"><option selected>16:9 horizontal</option></select></div><div class="field"><label for="fb-resolution">Resolusi target</label><select id="fb-resolution"><option selected>1920 × 1080 pixels</option><option>3840 × 2160 pixels (4K target)</option></select></div>
+            <div class="field full"><label for="fb-hairPosition">Posisi jatuh rambut <span class="tag">PILIHAN</span></label><select id="fb-hairPosition"><option value="">Pilih posisi rambut</option><option>Seluruh rambut jatuh ke belakang kedua bahu</option><option selected>Seluruh rambut jatuh ke depan melewati kedua bahu</option><option>Isi sendiri</option></select><input type="text" class="custom" id="fb-hairPositionCustom" placeholder="Jelaskan posisi dan arah jatuh rambut secara spesifik" aria-label="Isi sendiri Posisi jatuh rambut"></div>
+            <div class="field"><label for="fb-style">Gaya visual</label><select id="fb-style"><option selected>Ultra-realistic photorealistic live-action</option><option>Photorealistic professional studio photography</option><option>Ultra-realistic cinematic character reference</option></select></div><div class="field"><label for="fb-background">Latar studio</label><select id="fb-background"><option selected>Plain neutral light-gray studio background</option><option>Soft white studio background</option><option>Neutral medium-gray studio background</option></select></div>
+            <div class="field full"><label for="fb-extraNotes">Instruksi tambahan / hal yang wajib dihindari</label>
+              <textarea id="fb-extraNotes" rows="3" placeholder="Tambahkan detail khusus karakter, kebutuhan produksi, atau larangan tambahan."></textarea></div>
+          </div>
+          <p class="note">Posisi jatuh rambut mengunci posisi rambut pada tampak depan, 45 derajat, dan belakang.</p>
+          <label class="checkline">
+            <input type="checkbox" id="fb-bodyLock" checked>
+            <span>STRICT BODY PROPORTION LOCK — pertahankan tinggi, bentuk, proporsi, dan postur tubuh yang sama di ketiga panel.</span>
+          </label>
+          <label class="checkline">
+            <input type="checkbox" id="fb-costumeLock" checked>
+            <span>STRICT FULL-BODY COSTUME CONSISTENCY LOCK — kunci seluruh pakaian atas, bawahan, alas kaki, aksesori, warna, bahan, potongan, panjang, dan detail pada semua panel.</span>
+          </label>
+          <label class="checkline">
+            <input type="checkbox" id="fb-hairLock" checked>
+            <span>HAIRSTYLE CONSISTENCY LOCK — gaya, panjang, bentuk, dan warna rambut tidak berubah; tampilan belakang rambut harus konsisten dengan referensi wajah.</span>
+          </label>
+        </div>
+
+      </div>
+      <div class="stack">
+        <div class="card out-card">
+          <div class="out-head"><h3>Master Prompt</h3><span class="fb-status warn" id="fb-status">Unggah referensi wajah terlebih dahulu</span></div>
+          <p class="sub">Prompt siap salin ke generator gambar AI. <span class="count" id="count-fullbody"></span></p>
+          <textarea class="output" id="out-fullbody" aria-label="Hasil master prompt full body 3 panel" placeholder="Master prompt akan muncul di sini setelah kamu menekan tombol Buat Master Prompt..."></textarea>
+          <div class="fb-actions">
+            <button type="button" class="btn primary wide" data-gen="fullbody">&#10022; BUAT MASTER PROMPT</button>
+            <button type="button" class="btn gen-img wide" data-genimg="fullbody">🎨 Generate Gambar</button>
+            <button type="button" class="btn" id="fb-copy">Salin Master Prompt</button>
+            <button type="button" class="btn" id="fb-download">Unduh Prompt TXT</button>
+            <button type="button" class="btn" id="fb-summary">Salin Ringkasan Isian</button>
+            <button type="button" class="btn" id="fb-example">Isi Contoh Rin</button>
+            <button type="button" class="btn danger wide" id="fb-reset">Reset Form</button>
+          </div>
+          <div class="notice"><strong>Penting:</strong> generator ini menyusun instruksi teks. Untuk menjaga identitas wajah, unggah gambar referensi wajah yang sama secara langsung ke aplikasi pembuat gambar bersama master prompt ini. Tool ini tidak mengirim gambar ke layanan AI eksternal.</div>
+          <p class="note">Simpan hasil gambarnya sebagai <b>NamaKostum.jpg</b>. Di Flow panggil berurutan: <b>@NamaWajah</b> lalu <b>@NamaKostum</b>.</p>
+        </div>
+
+        <div class="card">
+          <div class="fb-cardhead"><span class="num">&#10003;</span><div><h3>Standar panel otomatis</h3><p class="sub">Susunan tiga tampilan yang akan selalu dicantumkan.</p></div></div>
+          <p class="fb-standard">01 — FRONT FULL-BODY VIEW<br>
+          02 — SIDE / THREE-QUARTER FULL-BODY VIEW (approximately 45 degrees)<br>
+          03 — BACK FULL-BODY VIEW<br><br>
+          Ketiga panel sama lebar, karakter sama, skala kamera konsisten, kepala hingga kaki terlihat utuh, tanpa teks dan tanpa dekorasi panel.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. STORYBOARD ============ -->
+  <section class="panel" id="panel-storyboard" role="tabpanel">
+    <div class="panel-head">
+      <h2>Storyboard</h2>
+      <p>Satu gambar grid, <b>satu baris adegan = satu panel</b>. Cocok untuk acuan visual sebelum render, supaya posisi dan kostum konsisten antar klip.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Adegan per panel</h3>
+        <p class="sub">Tulis adegan berurutan, satu baris untuk satu panel.</p>
+        <div class="row2">
+          <div class="field"><label for="s-judul">Judul / klip</label><input type="text" id="s-judul" value="Sinta di Laundry — Klip 1"></div>
+          <div class="field"><label for="s-rasio">Rasio gambar</label>
+            <select id="s-rasio"><option selected>16:9</option><option>9:16</option><option>1:1</option></select></div>
+        </div>
+        <div class="field"><label for="s-ref">Referensi karakter <span class="hint">— berurutan, pisahkan dengan koma</span></label>
+          <input type="text" id="s-ref" value="@SintaWajah, @SintaLaundry" placeholder="@NamaWajah, @NamaKostum"></div>
+        <div class="field"><label for="s-gaya">Gaya visual</label>
+          <select id="s-gaya">
+            <option selected>fotorealistik, sinematik drama TV Indonesia</option>
+            <option>fotorealistik, cahaya alami lembut</option>
+            <option>sinematik malam, kontras dramatis</option>
+            <option>ilustrasi storyboard hitam-putih</option>
+          </select></div>
+        <div class="field"><label for="s-adegan">Daftar adegan <span class="hint">— satu baris = satu panel</span></label>
+          <textarea id="s-adegan" rows="6">Sinta membuka pintu laundry pagi hari, cahaya matahari masuk, tumpukan pakaian bersih di meja
+Pelanggan perempuan angkuh melempar kantong pakaian ke meja, Sinta menatap tenang
+Sinta memegang nota pembayaran lama, ekspresi berubah terkejut
+Sinta berdiri tegak di depan mesin cuci, menatap pelanggan dengan berani</textarea></div>
+        <div class="actions">
+          <button type="button" class="btn primary" data-gen="storyboard">Buat Prompt Storyboard</button>
+          <button type="button" class="btn" data-example="storyboard">Isi Contoh</button>
+        </div>
+      </div>
+      <div class="card out-card">
+        <div class="out-head"><h3>Hasil prompt</h3><span class="count" id="count-storyboard"></span></div>
+        <p class="sub">Lampirkan referensi karakter, lalu tempel prompt ini.</p>
+        <textarea class="output" id="out-storyboard" aria-label="Hasil prompt storyboard"></textarea>
+        <div class="out-actions three">
+          <button type="button" class="btn" data-copy="storyboard">Salin Prompt</button>
+          <button type="button" class="btn" data-download="storyboard">Unduh TXT</button>
+          <button type="button" class="btn gen-img" data-genimg="storyboard">🎨 Generate Gambar</button>
+        </div>
+        <p class="note">Jumlah panel mengikuti jumlah baris adegan. Panel storyboard hanya untuk <b>acuan</b> — jangan jadikan frame pertama video, wajahnya bisa berbeda antar panel.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. KLIP DRAMA — MASTER TEMPLATE A-L ============ -->
+  <section class="panel" id="panel-klip" role="tabpanel">
+    <div class="panel-head">
+      <h2>Prompt Klip Drama 10 Detik</h2>
+      <p>Master prompt video format <b>A&ndash;L (AI Cinematic Drama Video)</b> dengan acuan storyboard, siap tempel ke Google Flow. Satu prompt = satu klip = satu panel storyboard; kunci identitas semua karakter wajib 100% dari gambar referensi, tanpa keterangan atau deskripsi teks, dan storyboard hanya acuan komposisi. Contoh Sinta panel 2 sudah terisi.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Form master prompt A&ndash;L</h3>
+        <p class="sub">Isi berurutan dari acuan gambar sampai K. Bagian C otomatis dari gambar referensi karakter, sedangkan L dan Output memakai teks baku template — semuanya otomatis masuk ke hasil.</p>
+
+        <div class="section-title"><span class="num">@</span><h4>Acuan gambar</h4></div>
+        <div class="field"><label for="k-ref-karakter">Nama referensi karakter <span class="tag">WAJIB</span> <span class="hint">— identitas hanya dari gambar ini, pisahkan dengan koma, tanpa @ juga boleh</span></label>
+          <input type="text" id="k-ref-karakter" value="SintaWajah, SintaLaundry" placeholder="mis. SintaWajah, SintaLaundry" required aria-required="true"></div>
+        <div class="row2">
+          <div class="field"><label for="k-ref-storyboard">Nama referensi storyboard</label>
+            <input type="text" id="k-ref-storyboard" value="StoryboardSintaKlip1" placeholder="mis. StoryboardSintaKlip1"></div>
+          <div class="field"><label for="k-panel">Panel storyboard yang diikuti klip ini</label>
+            <input type="number" id="k-panel" value="2" min="1" max="12" step="1"></div>
+        </div>
+        <p class="note">Di Flow: upload gambar referensi karakter dulu, lalu storyboard, beri nama persis seperti di atas. Baris pertama hasil prompt memanggil semuanya berurutan sampai menjadi chip gambar. Identitas semua karakter wajib hanya dari gambar referensi ini — jangan menulis keterangan identitas dengan teks di bagian mana pun. Jangan pakai panel storyboard sebagai first frame.</p>
+
+        <div class="section-title"><span class="num">A</span><h4>Project Identity</h4></div>
+        <div class="row2">
+          <div class="field"><label for="k-judul">Judul proyek</label>
+            <input type="text" id="k-judul" value="Sinta di Laundry"></div>
+          <div class="field"><label for="k-genre">Genre</label>
+            <input type="text" id="k-genre" value="Drama rumah tangga / penghinaan dan pembalasan"></div>
+        </div>
+        <div class="field"><label for="k-platform">Platform video</label>
+          <select id="k-platform">
+            <option selected>Google Flow Omni Flash 1.2, mode Ingredients/Reference</option>
+            <option>Google Flow Omni Flash, mode Ingredients/Reference</option>
+            <option>Seedance</option>
+          </select></div>
+        <div class="row3">
+          <div class="field"><label for="k-rasio">Rasio</label>
+            <select id="k-rasio"><option selected>Vertical 9:16</option><option>Horizontal 16:9</option><option>Square 1:1</option></select></div>
+          <div class="field"><label for="k-durasi">Durasi klip</label>
+            <select id="k-durasi"><option selected>10 detik</option><option>5 detik</option><option>8 detik</option><option>15 detik</option></select></div>
+          <div class="field"><label for="k-resolusi">Resolusi</label>
+            <select id="k-resolusi"><option selected>360p</option><option>480p</option><option>720p</option><option>1080p</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="k-gaya">Gaya</label>
+            <input type="text" id="k-gaya" value="Cinematic live-action, photorealistic"></div>
+          <div class="field"><label for="k-kualitas">Kualitas</label>
+            <input type="text" id="k-kualitas" value="Professional Indonesian television drama"></div>
+        </div>
+
+        <div class="section-title"><span class="num">B</span><h4>Scene Information</h4></div>
+        <div class="row2">
+          <div class="field"><label for="k-nomor">Nomor adegan / klip</label>
+            <input type="text" id="k-nomor" value="Klip 1"></div>
+          <div class="field"><label for="k-waktu">Waktu</label>
+            <select id="k-waktu"><option selected>Pagi hari</option><option>Siang hari</option><option>Sore hari</option><option>Malam hari</option></select></div>
+        </div>
+        <div class="field"><label for="k-lokasi">Lokasi</label>
+          <input type="text" id="k-lokasi" value="Laundry kecil, meja counter, rak pakaian bersih, mesin cuci berjajar"></div>
+        <div class="field"><label for="k-tujuan">Tujuan emosional</label>
+          <input type="text" id="k-tujuan" value="Sinta dihina pelanggan, tetap tenang"></div>
+        <div class="row2">
+          <div class="field"><label for="k-sebelum">Kondisi cerita sebelum adegan</label>
+            <input type="text" id="k-sebelum" value="Sinta baru membuka laundry"></div>
+          <div class="field"><label for="k-sesudah">Kondisi cerita setelah adegan</label>
+            <input type="text" id="k-sesudah" value="Sinta menemukan nota lama"></div>
+        </div>
+
+        <div class="section-title"><span class="num">C</span><h4>Character Identity Lock</h4></div>
+        <div class="notice" style="margin-top:0"><strong>Otomatis dari gambar referensi — tidak ada isian teks.</strong> Kunci identitas semua karakter wajib 100% mengikuti gambar referensi karakter yang diisi di bagian @ di atas. Wajah, rambut, tubuh, dan kostum tidak ditulis atau dideskripsikan dengan teks di bagian mana pun; bagian C pada hasil prompt hanya berisi instruksi referensi dengan nama @referensi Anda.</div>
+
+        <div class="section-title"><span class="num">D</span><h4>Location and Prop Lock</h4></div>
+        <div class="field"><label for="k-prop-lock">Tata letak lokasi mengikuti storyboard + prop klip ini</label>
+          <textarea id="k-prop-lock" rows="5">Pertahankan tata letak laundry seperti storyboard: meja counter di tengah, tumpukan pakaian bersih terlipat, rak pakaian, mesin cuci berjajar, pintu kaca di sisi kiri, cahaya matahari pagi masuk dari pintu. Prop klip ini: kantong pakaian diam di atas meja counter. Bentuk, ukuran, warna, dan posisi prop konsisten, tidak berpindah sendiri.</textarea></div>
+
+        <div class="section-title"><span class="num">E</span><h4>Action Sequence</h4></div>
+        <div class="field"><label for="k-aksi-1">0,0&ndash;0,5 detik <span class="hint">— posisi awal siap, tanpa pembuka diam</span></label>
+          <textarea id="k-aksi-1" rows="3">Posisi awal sudah siap sesuai panel storyboard, tidak ada pembuka diam. Kantong pakaian sudah di atas meja counter, pelanggan angkuh berdiri di depan counter, Sinta di belakang meja menatap tenang.</textarea></div>
+        <div class="field"><label for="k-aksi-2">0,5&ndash;4 detik <span class="hint">— dialog mulai detik 0,5</span></label>
+          <textarea id="k-aksi-2" rows="2">Pelanggan menatap meremehkan dan berbicara kepada Sinta.</textarea></div>
+        <div class="field"><label for="k-aksi-3">4&ndash;8 detik</label>
+          <textarea id="k-aksi-3" rows="2">Sinta menjawab dengan tenang, keduanya saling menatap.</textarea></div>
+        <div class="field"><label for="k-aksi-4">8&ndash;10 detik <span class="hint">— reaksi penutup, posisi akhir jelas</span></label>
+          <textarea id="k-aksi-4" rows="2">Reaksi penutup: pelanggan terdiam kesal, Sinta tetap tenang; posisi akhir jelas untuk sambungan klip berikutnya.</textarea></div>
+        <p class="note">Gerakan real-time normal 1x, tanpa slow motion — catatan ini otomatis masuk ke bagian E hasil prompt.</p>
+
+        <div class="section-title"><span class="num">F</span><h4>Body Language and Performance</h4></div>
+        <div class="field"><label for="k-performa">Bahasa tubuh dan akting</label>
+          <textarea id="k-performa" rows="4">Ekspresi benar-benar sesuai emosi dialog, arah pandangan ke lawan bicara, tidak menatap kamera. Akting natural, tidak kaku, tidak berlebihan. Maksimal dua wajah berbicara.</textarea></div>
+
+        <div class="section-title"><span class="num">G</span><h4>Physical Interaction</h4></div>
+        <div class="field"><label for="k-interaksi">Interaksi fisik dengan benda</label>
+          <textarea id="k-interaksi" rows="4">Satu prop sederhana dipegang diam atau diam di tempatnya. Hindari benda jatuh, mengambil benda dari lantai/saku, membungkuk, dan berjalan melintasi frame bila posisi bisa dipre-pose sejak awal. Benda yang disentuh, tangan yang dipakai, dan titik kontaknya jelas, bentuk benda konsisten sampai akhir.</textarea></div>
+
+        <div class="section-title"><span class="num">H</span><h4>Camera Direction</h4></div>
+        <div class="row2">
+          <div class="field"><label for="k-shot">Jenis shot</label>
+            <select id="k-shot"><option>Wide shot</option><option selected>Medium shot</option><option>Medium close-up</option><option>Close-up</option></select></div>
+          <div class="field"><label for="k-gerakan-kamera">Gerakan kamera</label>
+            <select id="k-gerakan-kamera">
+              <option value="Diam, atau mengikuti perlahan mengikuti adegan" selected>Diam / mengikuti perlahan</option>
+              <option>Diam</option><option>Mengikuti perlahan mengikuti adegan</option>
+              <option>Tracking</option><option>Dolly in perlahan</option><option>Dolly out perlahan</option>
+            </select></div>
+        </div>
+        <div class="field"><label for="k-posisi-kamera">Posisi kamera</label>
+          <input type="text" id="k-posisi-kamera" value="Di depan counter, sejajar tinggi mata, Sinta dan pelanggan terlihat dari pinggang ke atas"></div>
+        <div class="row2">
+          <div class="field"><label for="k-fokus">Fokus</label>
+            <input type="text" id="k-fokus" value="Wajah karakter yang sedang berbicara"></div>
+          <div class="field"><label for="k-transisi">Transisi</label>
+            <input type="text" id="k-transisi" value="Tidak ada, satu shot utuh tanpa cut"></div>
+        </div>
+
+        <div class="section-title"><span class="num">I</span><h4>Dialogue and Audio</h4></div>
+        <p class="sub">Dialog bahasa Indonesia natural, mulai detik 0,5, ditulis persis seperti yang diucapkan. Tambah baris bila ada dialog berikutnya.</p>
+        <div id="k-dialog-list"></div>
+        <button type="button" class="btn small" id="k-add-dialog">+ Tambah baris dialog</button>
+        <div class="row2" style="margin-top:14px">
+          <div class="field"><label for="k-ambience">Audio lingkungan</label>
+            <input type="text" id="k-ambience" value="Suara mesin cuci samar"></div>
+          <div class="field"><label for="k-musik">Musik</label>
+            <input type="text" id="k-musik" value="Tanpa musik, tanpa teks/subtitle di dalam video"></div>
+        </div>
+
+        <div class="section-title"><span class="num">J</span><h4>Cinematography</h4></div>
+        <div class="field"><label for="k-lighting">Lighting</label>
+          <input type="text" id="k-lighting" value="Cahaya matahari pagi natural dari pintu kaca, lembut dan realistis"></div>
+        <div class="row2">
+          <div class="field"><label for="k-grading">Color grading</label>
+            <input type="text" id="k-grading" value="Natural sinematik drama TV Indonesia"></div>
+          <div class="field"><label for="k-atmosphere">Atmosphere</label>
+            <input type="text" id="k-atmosphere" value="Sesuai emosi cerita"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="k-dof">Depth of field</label>
+            <input type="text" id="k-dof" value="Natural cinematic depth"></div>
+          <div class="field"><label for="k-motion">Motion</label>
+            <input type="text" id="k-motion" value="Natural human movement, real-time 1x"></div>
+        </div>
+
+        <div class="section-title"><span class="num">K</span><h4>Negative Constraints</h4></div>
+        <div class="field"><label for="k-negatif">Hal yang wajib dihindari</label>
+          <textarea id="k-negatif" rows="5">Hindari face morphing dan perubahan identitas, perubahan pakaian, perubahan bentuk tubuh, gerakan patah atau tidak alami, tangan menembus objek, objek berubah bentuk atau menghilang, perpindahan posisi mendadak, kamera bergetar tanpa alasan, dialog tidak sinkron dengan bibir, menatap kamera, slow motion, teks, subtitle, label, logo, watermark, gelembung dialog, penambahan karakter atau kejadian yang tidak diminta.</textarea></div>
+
+        <div class="section-title"><span class="num">L</span><h4>Final Quality Control &amp; Output</h4></div>
+        <p class="k-l-note">Otomatis masuk ke hasil prompt dengan teks baku template: periksa kontinuitas karakter, lokasi dan properti, urutan aksi dan durasi, logika gerakan fisik, arah kamera, dialog dan lip-sync, dan kemungkinan gerakan yang sulit divisualisasikan. Jika ada konflik instruksi, selesaikan terlebih dahulu dan jelaskan risikonya.</p>
+
+        <div class="actions">
+          <button type="button" class="btn primary" data-gen="klip">&#10022; Buat Master Prompt</button>
+          <button type="button" class="btn" data-example="klip">Isi Contoh Sinta</button>
+          <button type="button" class="btn danger" id="k-reset">Reset</button>
+        </div>
+      </div>
+
+      <div class="card out-card">
+        <div class="out-head"><h3>Master prompt A&ndash;L</h3><span class="w-status" id="k-status">MENUNGGU INPUT</span></div>
+        <p class="sub">Siap tempel ke Google Flow, masih bisa diedit sebelum disalin. <span class="count" id="count-klip"></span></p>
+        <textarea class="output" id="out-klip" aria-label="Hasil master prompt klip drama format A sampai L"></textarea>
+        <div class="out-actions">
+          <button type="button" class="btn" data-copy="klip">Salin prompt</button>
+          <button type="button" class="btn" data-download="klip">Unduh TXT</button>
+        </div>
+        <p class="note">Pastikan setiap <b>@nama</b> di baris pertama berubah jadi chip gambar di Flow sebelum generate, dengan urutan gambar referensi karakter dulu baru storyboard. Identitas karakter tidak perlu dan tidak boleh dideskripsikan dengan teks — cukup gambar referensinya. Atur Omni Flash 1.2, 9:16, 10 detik, 360p, 1 output, lalu render satu kali dulu untuk tes identitas.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. MUSIC VIDEO ============ -->
+  <section class="panel" id="panel-musik" role="tabpanel">
+    <div class="panel-head">
+      <h2>Music Video</h2>
+      <p>Lagu dipecah jadi klip <b>10 detik vertikal 9:16</b>, tanpa dialog dan tanpa lip-sync. Lagu asli ditambahkan saat editing.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Lagu &amp; adegan</h3>
+        <p class="sub">Satu baris adegan = satu klip 10 detik.</p>
+        <div class="row2">
+          <div class="field"><label for="m-judul">Judul lagu</label><input type="text" id="m-judul" value="Kenangan di Ujung Senja"></div>
+          <div class="field"><label for="m-durasi">Durasi lagu <span class="hint">(menit:detik)</span></label><input type="text" id="m-durasi" value="4:32" placeholder="mis. 4:32"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="m-ref">Referensi karakter</label><input type="text" id="m-ref" value="@SintaWajah, @SintaLaundry"></div>
+          <div class="field"><label for="m-mood">Suasana / mood</label>
+            <select id="m-mood">
+              <option selected>romantis melankolis, cahaya senja hangat</option>
+              <option>ceria dan penuh semangat, cahaya pagi cerah</option>
+              <option>sendu dan sepi, hujan rintik</option>
+              <option>nostalgia masa muda, warna film hangat</option>
+              <option>dramatis dan megah, malam berbintang</option>
+            </select></div>
+        </div>
+        <div class="field"><label for="m-adegan">Daftar adegan <span class="hint">— satu baris = satu klip</span></label>
+          <textarea id="m-adegan" rows="7">Sinta berjalan pelan di tepi danau saat senja, angin meniup rambutnya ke belakang
+Sinta duduk di bangku kayu, menatap foto lama di tangannya, tersenyum sedih
+Sinta berdiri di tengah ladang bunga, memejamkan mata, cahaya emas menyinari wajahnya
+Sinta berjalan menjauh di jalan setapak, kamera diam, langit oranye perlahan gelap</textarea></div>
+        <div class="actions">
+          <button type="button" class="btn primary" data-gen="musik">Buat Breakdown Klip</button>
+          <button type="button" class="btn" data-example="musik">Isi Contoh</button>
+        </div>
+      </div>
+      <div class="card out-card">
+        <div class="out-head"><h3>Hasil breakdown</h3><span class="count" id="count-musik"></span></div>
+        <p class="sub">Render tiap klip terpisah, lalu sambung mengikuti lagu.</p>
+        <textarea class="output" id="out-musik" aria-label="Hasil breakdown music video"></textarea>
+        <div class="out-actions">
+          <button type="button" class="btn" data-copy="musik">Salin Breakdown</button>
+          <button type="button" class="btn" data-download="musik">Unduh TXT</button>
+        </div>
+        <p class="note">Klip terakhir boleh dipotong saat editing agar pas dengan akhir lagu. Kostum ganti hanya bila hari/waktu cerita berubah.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. CAPTION ============ -->
+  <section class="panel" id="panel-caption" role="tabpanel">
+    <div class="panel-head">
+      <h2>Caption &amp; Hashtag</h2>
+      <p>Caption upload bahasa Indonesia dengan hook di baris pertama, ajakan berkomentar, dan hashtag sesuai platform.</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>Detail upload</h3>
+        <p class="sub">Hook adalah kalimat pertama yang membuat orang berhenti scroll.</p>
+        <div class="field"><label for="c-judul">Judul drama</label>
+          <input type="text" id="c-judul" value="Laundry Milik Sinta"></div>
+        <div class="field"><label for="c-hook">Hook <span class="hint">— momen paling mengejutkan</span></label>
+          <input type="text" id="c-hook" value="Dihina karena laundry kecil, ternyata ruko ini atas namanya sendiri!"></div>
+        <div class="row2">
+          <div class="field"><label for="c-genre">Genre</label>
+            <select id="c-genre">
+              <option selected>penghinaan &amp; balas dendam</option>
+              <option>identitas tersembunyi terungkap</option>
+              <option>rumah tangga &amp; pengkhianatan</option>
+              <option>keluarga &amp; warisan</option>
+              <option>romantis mengharukan</option>
+            </select></div>
+          <div class="field"><label for="c-platform">Platform</label>
+            <select id="c-platform">
+              <option selected>Facebook Reels</option><option>TikTok</option><option>YouTube Shorts</option>
+            </select></div>
+        </div>
+        <div class="field"><label for="c-episode">Episode / bagian <span class="hint">(opsional)</span></label>
+          <input type="text" id="c-episode" value="Bagian 1" placeholder="mis. Bagian 1"></div>
+        <div class="actions">
+          <button type="button" class="btn primary" data-gen="caption">Buat Caption</button>
+          <button type="button" class="btn" data-example="caption">Isi Contoh</button>
+        </div>
+      </div>
+      <div class="card out-card">
+        <div class="out-head"><h3>Hasil caption</h3><span class="count" id="count-caption"></span></div>
+        <p class="sub">Salin dan tempel langsung saat upload.</p>
+        <textarea class="output" id="out-caption" aria-label="Hasil caption dan hashtag"></textarea>
+        <div class="out-actions">
+          <button type="button" class="btn" data-copy="caption">Salin Caption</button>
+          <button type="button" class="btn" data-download="caption">Unduh TXT</button>
+        </div>
+        <p class="note">Baris pertama caption juga bagus dipakai sebagai <b>teks sampul</b> video agar hook terbaca sebelum video diputar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7. GANTI KOSTUM ============ -->
+  <section class="panel" id="panel-kostum" role="tabpanel">
+    <div class="panel-head">
+      <h2>👗 Ganti Kostum</h2>
+      <p>Ganti pakaian karakter tanpa mengubah orangnya: gambar karakter adalah acuan <b>identitas yang dipertahankan</b>, gambar kostum adalah acuan <b>busana yang ditiru</b>. Gambar yang Anda unggah hanya dipratinjau lokal di browser, tidak dikirim ke mana pun.</p>
+    </div>
+    <div class="stack">
+      <div class="grid">
+        <div class="card">
+          <h3>1. Referensi karakter</h3>
+          <p class="sub">Gambar karakter asli yang wajah, rambut, tubuh, dan posenya harus dipertahankan.</p>
+          <div class="upload">
+            <label for="g-file-karakter">Gambar karakter asli</label>
+            <input type="file" id="g-file-karakter" accept="image/*">
+            <div class="preview" id="g-preview-karakter"><span class="hint">Belum ada gambar karakter.</span></div>
+          </div>
+          <div class="field" style="margin-top:14px"><label for="g-nama">Nama karakter</label>
+            <input type="text" id="g-nama" value="Sinta" placeholder="mis. Sinta"></div>
+          <div class="field"><label for="g-profil">Deskripsi detail karakter <span class="hint">— identitas visual</span></label>
+            <textarea id="g-profil" rows="4" placeholder="Usia, gender, bentuk wajah, mata, alis, hidung, bibir, warna kulit, rambut, tinggi/bentuk tubuh, ciri khas. Jangan isi detail yang tidak diketahui.">Perempuan Indonesia 29 tahun, wajah oval lembut, mata cokelat gelap besar, alis natural tebal, hidung proporsional, bibir natural, kulit sawo matang terang, tahi lalat kecil di pipi kiri, rambut hitam panjang bergelombang belah tengah seluruhnya jatuh ke belakang bahu, tinggi 160 cm, tubuh ramping proporsional.</textarea></div>
+          <div class="field"><label for="g-pose">Pose, ekspresi &amp; sudut kamera yang dipertahankan</label>
+            <textarea id="g-pose" rows="3" placeholder="mis. berdiri menghadap kamera, ekspresi netral, tampak seluruh badan, sudut kamera sejajar mata">Berdiri tegak full body menghadap kamera, ekspresi netral lembut dengan senyum sangat tipis, lengan rileks di sisi tubuh, sudut kamera sejajar mata, seluruh tubuh dari kepala sampai kaki terlihat.</textarea></div>
+          <div class="field"><label for="g-pertahankan">Bagian yang wajib dipertahankan</label>
+            <textarea id="g-pertahankan" rows="4">Pertahankan identitas wajah, bentuk kepala, mata, hidung, bibir, telinga, warna kulit, rambut, garis rambut, leher, bahu, bentuk tubuh, proporsi anatomi, ukuran anggota badan, tangan, jari, kaki, pose, ekspresi, arah pandang, dan seluruh bagian selain kostum. Jangan melakukan beautification, face swap, body reshaping, atau perubahan anatomi.</textarea></div>
+        </div>
+
+        <div class="card">
+          <h3>2. Referensi kostum</h3>
+          <p class="sub">Satu atau beberapa gambar kostum yang jelas, agar warna, potongan, bahan, dan jahitan terbaca.</p>
+          <div class="upload">
+            <label for="g-file-kostum">Gambar referensi kostum <span class="hint">(bisa lebih dari satu)</span></label>
+            <input type="file" id="g-file-kostum" accept="image/*" multiple>
+            <div class="preview" id="g-preview-kostum"><span class="hint">Belum ada gambar kostum.</span></div>
+          </div>
+          <div class="field" style="margin-top:14px"><label for="g-fidelity">Prioritas kemiripan kostum</label>
+            <select id="g-fidelity">
+              <option value="maximum" selected>Maksimum — tiru sedekat mungkin</option>
+              <option value="strict">Sangat ketat — jangan interpretasi ulang</option>
+              <option value="high">Tinggi — pertahankan semua ciri utama</option>
+            </select></div>
+          <div class="field"><label for="g-scope">Bagian yang boleh diubah</label>
+            <input type="text" id="g-scope" value="Hanya pakaian dan aksesori yang secara eksplisit tercantum pada tabel kostum."></div>
+          <p class="note">Prinsipnya: <b>identitas dari gambar karakter, busana dari gambar kostum</b>. Tool ini menyusun instruksi teksnya — hasil edit tetap bergantung pada kemampuan model gambar dan kualitas referensi Anda.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>3. Tabel spesifikasi kostum</h3>
+        <p class="sub">Isi sedetail mungkin. Jika suatu bagian tidak digunakan, tulis &ldquo;Tidak ada&rdquo; — jangan biarkan model menebak detail yang tidak tercantum.</p>
+        <table class="costume">
+          <thead><tr><th>Kategori</th><th>Detail yang harus diikuti</th><th>Warna / bahan / bentuk / ukuran</th></tr></thead>
+          <tbody>
+            <tr><td>Atasan</td>
+              <td><textarea id="g-atasan-detail" placeholder="mis. gaun terusan lengan 3/4, kerah V modest, potongan pas badan di pinggang, rok A-line sampai bawah lutut">Gaun terusan (dress) elegan lengan 3/4, kerah V modest, potongan pas badan di pinggang, rok A-line jatuh sampai bawah lutut (bukan atasan dan bawahan terpisah)</textarea></td>
+              <td><textarea id="g-atasan-bahan" placeholder="Warna, tekstur kain, ketebalan, jahitan, lipatan, panjang">Warna marun pekat, bahan satin matte tidak mengkilap berlebihan, jahitan rapi, resleting tersembunyi di belakang</textarea></td></tr>
+            <tr><td>Bawahan</td>
+              <td><textarea id="g-bawahan-detail" placeholder="mis. rok high-waist panjang selutut, atau tulis Tidak ada">Tidak ada bawahan terpisah — bagian rok menyatu dengan gaun satu potong</textarea></td>
+              <td><textarea id="g-bawahan-bahan" placeholder="Warna, bahan, potongan, waistband, belahan, detail">Warna dan bahan sama persis dengan bagian atas gaun, tanpa belahan tinggi</textarea></td></tr>
+            <tr><td>Aksesori</td>
+              <td><textarea id="g-aksesori-detail" placeholder="Anting, kalung, jam tangan, tas, ikat pinggang, dan sebagainya">Anting stud kecil, kalung tipis dengan liontin kecil, jam tangan sederhana di pergelangan kiri</textarea></td>
+              <td><textarea id="g-aksesori-bahan" placeholder="Jumlah, ukuran, warna, bahan, bentuk, posisi pemakaian">Anting dan kalung warna emas lembut, ukuran kecil dan tidak mencolok; jam tangan tali hitam sederhana</textarea></td></tr>
+            <tr><td>Model sepatu</td>
+              <td><textarea id="g-sepatu-detail" placeholder="mis. sepatu hak tertutup, sandal hak terbuka, sneakers">Sepatu hak tertutup (pumps) ujung runcing</textarea></td>
+              <td><textarea id="g-sepatu-bahan" placeholder="Warna, tinggi hak, bentuk ujung, tali, sol, bahan">Warna hitam, hak 5 cm, bahan kulit matte, tanpa tali</textarea></td></tr>
+            <tr><td>Detail kostum</td>
+              <td colspan="2"><textarea id="g-detail-kostum" placeholder="Motif, pola jahitan, kancing, resleting, lipatan, kerutan, tekstur, logo bila ada, kondisi kain, detail sisi depan/belakang, ciri khusus lainnya. Tuliskan hanya yang terlihat atau memang diinginkan.">Tanpa motif dan tanpa logo. Lipatan rok jatuh natural mengikuti bentuk tubuh. Detail belakang sederhana mengikuti referensi, tanpa ornamen tambahan.</textarea></td></tr>
+          </tbody>
+        </table>
+        <div class="field" style="margin-top:14px"><label for="g-aturan-sudut">Aturan tampilan kostum pada semua sudut</label>
+          <textarea id="g-aturan-sudut" rows="3">Pertahankan desain yang sama pada tampak depan, samping, belakang, dan close-up. Jangan menciptakan detail bagian belakang yang tidak terlihat pada referensi; jika tidak diketahui, pertahankan secara netral tanpa menambahkan ornamen atau fitur baru.</textarea></div>
+      </div>
+
+      <div class="card">
+        <div class="out-head"><h3>4. Hasil instruksi</h3><span class="count" id="count-kostum"></span></div>
+        <p class="sub">Salin teksnya, lalu kirim bersama gambar karakter dan gambar referensi kostum ke editor gambar Anda.</p>
+        <div class="actions" style="margin:0 0 14px">
+          <button type="button" class="btn primary" data-gen="kostum">Buat instruksi kostum</button>
+          <button type="button" class="btn" data-example="kostum">Isi Contoh</button>
+          <button type="button" class="btn danger" id="g-reset">Reset formulir</button>
+        </div>
+        <textarea class="output" id="out-kostum" aria-label="Hasil instruksi ganti kostum"></textarea>
+        <p class="g-status" id="g-status" aria-live="polite"></p>
+        <div class="out-actions">
+          <button type="button" class="btn" data-copy="kostum">Salin instruksi</button>
+          <button type="button" class="btn" data-download="kostum">Unduh TXT</button>
+        </div>
+        <p class="note">Urutan lampiran saat mengirim: <b>gambar karakter dulu</b> (yang diedit), lalu <b>gambar referensi kostum</b> (acuan busana saja, bukan pengganti orangnya).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8. GENERATE GAMBAR (Cloudflare Workers AI) ============ -->
+  <section class="panel" id="panel-gambar" role="tabpanel">
+    <div class="panel-head">
+      <h2>🎨 Generate Gambar</h2>
+      <p>Cara termudah: buka aplikasi <b>Generate Gambar UCHA AI TOOLS</b> di Gemini Canvas. Tanpa API key, tanpa token, cukup login akun Google. Bisa teks-ke-gambar dan gambar-ke-gambar dengan foto referensi, hasil realistis dan bisa di-download.</p>
+      <p style="margin-top:14px"><a class="btn primary" href="https://share.gemini.google/0v8xz1ezofPd" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;font-size:16px;padding:15px 22px">🎨 Buka Generate Gambar (Gemini Canvas)</a></p>
+      <p style="margin-top:10px">Cara lama memakai API key Cloudflare tetap tersedia di bawah sebagai cadangan. Prompt juga bisa dikirim dari modul <b>Wajah Karakter</b>, <b>Full Body</b>, dan <b>Storyboard</b> lewat tombol Generate Gambar di modul tersebut.</p>
+    </div>
+    <div class="grid">
+      <div class="stack">
+        <div class="card">
+          <h3>Langkah 1 — Pasang Worker jembatan <span class="hint" style="color:var(--faint);font-weight:500">(sekali saja)</span></h3>
+          <p class="sub">Browser dilarang memanggil API Cloudflare langsung (blokir CORS), jadi perlu perantara kecil bernama Worker di akun Cloudflare Anda. Gratis, pasangnya ±2 menit. Kalau Worker dari tool tes gambar sudah terpasang, lewati langkah ini dan pakai alamat yang sama.</p>
+          <details class="gen-guide">
+            <summary>Panduan memasang Worker</summary>
+            <ol>
+              <li>Buka dashboard Cloudflare, menu kiri klik <strong>Workers &amp; Pages</strong>, lalu tombol <strong>Create</strong> (atau <strong>Create application</strong>).</li>
+              <li>Pilih <strong>Worker</strong> / <strong>Start with Hello World!</strong>, beri nama misalnya <span class="mono">generate-gambar</span>, klik <strong>Deploy</strong>.</li>
+              <li>Klik <strong>Edit code</strong>, hapus semua kode bawaan, lalu tempel kode di bawah ini (klik tombol <strong>Salin kode Worker</strong>).</li>
+              <li>Klik <strong>Deploy</strong> lagi di editor kode.</li>
+              <li>Salin alamat Worker Anda, bentuknya seperti <span class="mono">https://generate-gambar.nama-anda.workers.dev</span>, lalu tempel di Langkah 2.</li>
+            </ol>
+            <p>Worker ini hanya meneruskan permintaan beserta token yang Anda ketik di halaman ini ke Cloudflare. Token tidak disimpan di Worker maupun di halaman ini — tanpa token Anda, orang lain tidak bisa memakai Worker ini untuk menghabiskan kuota Anda.</p>
+            <pre class="gen-code" id="gen-worker-view" aria-label="Kode Worker jembatan"></pre>
+            <div class="actions" style="margin-top:12px">
+              <button type="button" class="btn" id="gen-copy-worker">Salin kode Worker</button>
+            </div>
+          </details>
+
+          <h3>Langkah 2 — Sambungkan akun Cloudflare Anda</h3>
+          <p class="sub">Isi tiga kolom ini setiap membuka tool. Semuanya hanya dipakai di tab ini dan hilang saat halaman dimuat ulang — tidak pernah disimpan dan tidak ikut terbit ke GitHub.</p>
+          <div class="field">
+            <label for="gen-worker-url">Alamat Worker</label>
+            <div class="gen-inline">
+              <input type="url" id="gen-worker-url" class="mono" placeholder="https://generate-gambar.nama-anda.workers.dev" autocomplete="off" spellcheck="false" inputmode="url">
+              <button type="button" class="btn" id="gen-check-worker">Cek</button>
+            </div>
+            <p class="gen-status" id="gen-worker-status">Klik Cek untuk memastikan Worker sudah hidup sebelum generate.</p>
+          </div>
+          <div class="field">
+            <label for="gen-account">Account ID Cloudflare</label>
+            <input type="text" id="gen-account" class="mono" placeholder="32 karakter huruf dan angka" autocomplete="off" spellcheck="false">
+            <p class="gen-status">Lihat di dashboard Cloudflare, menu Workers &amp; Pages. Account ID bukan rahasia, tapi tetap tidak disimpan di sini.</p>
+          </div>
+          <div class="field">
+            <label for="gen-token">API token Workers AI</label>
+            <input type="password" id="gen-token" class="mono" placeholder="Tempel token Workers AI di sini" autocomplete="off" spellcheck="false">
+            <p class="gen-status">Token adalah kunci rahasia Anda. Jangan pernah menaruhnya di file HTML yang diterbitkan ke GitHub Public — cukup tempel di sini saat mau generate.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Langkah 3 — Prompt, lalu generate</h3>
+          <p class="sub">Prompt bahasa Inggris biasanya hasilnya lebih akurat. Prompt dari modul lain masuk ke kolom ini dan masih bisa Anda edit sebelum generate.</p>
+          <div class="field">
+            <label for="gen-prompt">Prompt gambar <span class="hint" id="gen-prompt-count"></span></label>
+            <textarea id="gen-prompt" rows="7" placeholder="Contoh: a photorealistic Indonesian woman in her late 20s standing behind the counter of a small laundry shop in the morning, folded clean clothes on the counter, washing machines in a row, soft sunlight through a glass door, calm expression, cinematic, vertical composition"></textarea>
+            <div class="chips" id="gen-chips" aria-label="Contoh prompt"></div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="gen-model">Model</label>
+              <select id="gen-model">
+                <option value="@cf/black-forest-labs/flux-1-schnell" selected>FLUX.1 [schnell] — kualitas terbaik</option>
+                <option value="@cf/bytedance/stable-diffusion-xl-lightning">Stable Diffusion XL Lightning — sangat cepat</option>
+                <option value="@cf/stabilityai/stable-diffusion-xl-base-1.0">Stable Diffusion XL Base 1.0</option>
+                <option value="@cf/lykon/dreamshaper-8-lcm">DreamShaper 8 LCM — gaya ilustrasi</option>
+              </select>
+            </div>
+            <div class="field" id="gen-negative-field" hidden>
+              <label for="gen-negative">Negative prompt <span class="hint">yang tidak diinginkan</span></label>
+              <input type="text" id="gen-negative" value="blurry, deformed, watermark, text" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="gen-steps">Steps <span class="hint">detail gambar — makin tinggi makin boros kuota</span></label>
+            <div class="slider-row">
+              <input type="range" id="gen-steps" min="1" max="8" step="1" value="4">
+              <span class="slider-val" id="gen-steps-val">4</span>
+            </div>
+            <p class="gen-status" id="gen-quota"></p>
+          </div>
+          <div class="gen-error" id="gen-error" role="alert" hidden></div>
+          <div class="actions">
+            <button type="button" class="btn primary" id="gen-run" style="font-size:16px;padding:15px 18px">🎨 Generate Gambar</button>
+          </div>
+          <p class="note"><b>Penting soal konsistensi karakter:</b> model di sini adalah teks-ke-gambar dan tidak menerima gambar referensi, jadi panggilan seperti @SintaWajah tidak dikenali dan wajah hasil generate <b>tidak akan sama persis</b> dengan karakter Anda. Hasilnya cocok untuk draft storyboard, suasana, dan uji komposisi. Untuk lembar wajah/full body yang identitasnya terkunci, tetap render prompt-nya bersama gambar referensi seperti alur sebelumnya.</p>
+        </div>
+      </div>
+
+      <div class="card out-card">
+        <div class="out-head"><h3>Hasil gambar</h3><span class="count">1024 × 1024</span></div>
+        <p class="sub">Gambar yang berhasil dibuat muncul di sini.</p>
+        <div class="gen-frame" id="gen-frame">
+          <div class="gen-empty">Belum ada gambar. Selesaikan Langkah 1–3, lalu klik <strong>Generate Gambar</strong>.</div>
+        </div>
+        <p class="gen-meta" id="gen-meta" hidden></p>
+        <div class="out-actions" id="gen-result-actions" hidden>
+          <button type="button" class="btn" id="gen-download">Unduh gambar</button>
+          <button type="button" class="btn" id="gen-again">Buat variasi lain</button>
+        </div>
+        <h3 id="gen-history-title" style="margin-top:20px" hidden>Gambar sesi ini</h3>
+        <div class="gen-history" id="gen-history" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span><b>UCHA AI TOOLS</b> — dibuat untuk workflow drama AI: wajah, full body, storyboard, klip, musik, caption, ganti kostum, generate gambar.</span>
+    <span>Prompt dibuat lokal di browser Anda; gambar dibuat di akun Cloudflare Anda sendiri.</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function v(id){ var el=$(id); return el ? el.value.trim() : ""; }
+  function or(x, fallback){ return x ? x : fallback; }
+  function lines(text){
+    return text.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
+  }
+  function refs(text){
+    var r = lines(text.replace(/,/g,"\n"));
+    return r.length ? r.join(", ") : "@NamaWajah, @NamaKostum";
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+  }
+
+  /* ---------------- Generators ---------------- */
+
+/* ----- Wajah Karakter 4 Panel (Face Character Prompt Studio) ----- */
+  var WAJAH_GROUPS = {
+    basic:[
+      ["Bentuk wajah","faceShape",["Oval","Bulat","Persegi","Persegi panjang / lonjong","Bentuk hati","Berlian / diamond","Segitiga terbalik","Segitiga / rahang dominan"]],
+      ["Proporsi wajah","proportion",["Proporsional seimbang","Wajah cenderung panjang","Wajah cenderung lebar","Bagian tengah wajah lebih panjang","Bagian bawah wajah lebih pendek"]],
+      ["Dahi / kening","forehead",["Dahi tinggi dan lebar","Dahi tinggi dan sempit","Dahi sedang / proporsional","Dahi rendah","Dahi agak menonjol","Dahi landai"]],
+      ["Tulang pipi","cheekbone",["Tinggi dan menonjol","Tinggi tetapi lembut","Sedang / tidak terlalu menonjol","Rendah dan halus","Lebar"]],
+      ["Rahang","jaw",["Tegas dan bersudut","Lembut dan membulat","Ramping meruncing","Lebar dan kuat","Sempit dan halus","Kotak"]],
+      ["Dagu","chin",["Bulat","Lancip","Persegi","Pendek","Panjang","Sedikit menonjol","Belah dagu"]]
+    ],
+    eyes:[
+      ["Bentuk mata","eyeShape",["Almond","Bulat","Sipit / narrow","Monolid","Hooded eyes","Downturned","Upturned","Deep-set"]],
+      ["Ukuran mata","eyeSize",["Kecil","Sedang / proporsional","Besar"]],
+      ["Warna iris","eyeColor",["Cokelat sangat gelap","Cokelat gelap","Cokelat sedang","Cokelat muda","Hitam kecokelatan","Hazel","Biru","Hijau","Abu-abu"]],
+      ["Jarak mata","eyeSpacing",["Proporsional / normal","Agak berjauhan","Berjauhan","Agak berdekatan","Berdekatan"]],
+      ["Bentuk alis","eyebrow",["Lurus","Melengkung lembut","Melengkung tinggi","Tebal dan tegas","Tipis dan halus","Sedikit menurun","Sudut tajam"]],
+      ["Kelopak mata","eyelid",["Kelopak ganda jelas","Kelopak ganda tipis","Monolid / tanpa lipatan jelas","Hooded eyelids","Kelopak sedikit turun"]]
+    ],
+    nose:[
+      ["Batang hidung","noseBridge",["Lurus dan proporsional","Tinggi dan tegas","Rendah dan halus","Sedikit cekung","Sedikit cembung","Lebar"]],
+      ["Ujung hidung","noseTip",["Bulat","Kecil dan halus","Tegas / defined","Sedikit terangkat","Sedikit turun","Lebar"]],
+      ["Lubang dan sayap hidung","nostrils",["Sempit dan halus","Sedang / proporsional","Lebar","Sayap hidung tegas","Lubang hidung sedikit terlihat"]],
+      ["Pipi","cheeks",["Berisi dan lembut","Tirus","Cekung","Pipi rata","Pipi sedikit berisi"]]
+    ],
+    mouthEars:[
+      ["Bentuk bibir","lips",["Bibir penuh","Bibir atas tipis, bawah penuh","Bibir atas penuh, bawah tipis","Kedua bibir tipis","Bibir sedang / proporsional","Cupid’s bow jelas","Bentuk bibir lebar"]],
+      ["Lebar mulut","mouth",["Kecil","Sedang / proporsional","Lebar"]],
+      ["Bentuk telinga","ears",["Kecil dan menempel","Sedang / proporsional","Sedikit menonjol","Daun telinga melekat","Daun telinga bebas","Telinga relatif besar"]]
+    ],
+    skin:[
+      ["Warna kulit","skinTone",["Putih porselen","Putih terang","Kuning langsat","Kuning langsat hangat","Sawo matang terang","Sawo matang sedang","Cokelat / tan","Cokelat gelap","Gelap pekat"]],
+      ["Tekstur kulit","skinTexture",["Halus alami dengan pori-pori halus","Pori-pori terlihat natural","Tekstur kulit realistis dan sedikit tidak merata","Garis halus alami","Freckles / bintik halus","Sedikit bekas jerawat"]],
+      ["Garis rambut","hairline",["Normal dan proporsional","Dahi terbuka","Widow’s peak","Garis rambut agak rendah","Garis rambut sedikit mundur"]],
+      ["Model rambut","hair",["Hitam lurus panjang","Hitam lurus sebahu","Hitam pendek rapi","Hitam bergelombang","Cokelat lurus panjang","Cokelat bergelombang","Keriting pendek","Keriting panjang","Rambut diikat ke belakang","Sesuai deskripsi karakter"]]
+    ],
+    marks:[
+      ["Tahi lalat","mole",["Tidak ada","Tahi lalat kecil di pipi kiri","Tahi lalat kecil di pipi kanan","Tahi lalat di dekat bibir kiri","Tahi lalat di dekat bibir kanan","Tahi lalat di bawah mata kiri","Tahi lalat di bawah mata kanan"]],
+      ["Bekas luka","scar",["Tidak ada","Bekas luka tipis di alis kiri","Bekas luka tipis di alis kanan","Bekas luka kecil di pipi kiri","Bekas luka kecil di pipi kanan","Bekas luka kecil di dagu"]],
+      ["Lesung pipi","dimple",["Tidak ada","Lesung pipi kiri","Lesung pipi kanan","Lesung pipi di kedua sisi"]],
+      ["Ciri khusus lain","special",["Tidak ada","Bintik freckles ringan","Garis senyum halus","Asimetri alami ringan","Bekas jerawat samar"]]
+    ]
+  };
+  var WAJAH_LABELS = {
+    faceShape:"Bentuk wajah", proportion:"Proporsi wajah", forehead:"Dahi / kening",
+    cheekbone:"Tulang pipi", jaw:"Rahang", chin:"Dagu", eyeShape:"Bentuk mata",
+    eyeSize:"Ukuran mata", eyeColor:"Warna iris", eyeSpacing:"Jarak mata",
+    eyebrow:"Bentuk alis", eyelid:"Kelopak mata", noseBridge:"Batang hidung",
+    noseTip:"Ujung hidung", nostrils:"Lubang dan sayap hidung", cheeks:"Pipi",
+    lips:"Bentuk bibir", mouth:"Lebar mulut", ears:"Bentuk telinga",
+    skinTone:"Warna kulit", skinTexture:"Tekstur kulit", hairline:"Garis rambut",
+    hair:"Model rambut", mole:"Tahi lalat", scar:"Bekas luka",
+    dimple:"Lesung pipi", special:"Ciri khusus lain"
+  };
+  /* Contoh Dian yang sudah dibuat, terisi saat halaman dibuka. */
+  var WAJAH_PREFILL = {
+    faceShape:"Oval", proportion:"Proporsional seimbang",
+    forehead:"Dahi sedang / proporsional", cheekbone:"Sedang / tidak terlalu menonjol",
+    jaw:"Lembut dan membulat", chin:"Lancip",
+    eyeShape:"Bulat", eyeSize:"Sedang / proporsional", eyeColor:"Biru",
+    eyeSpacing:"Proporsional / normal", eyebrow:"Melengkung lembut",
+    noseBridge:"Lurus dan proporsional", noseTip:"Kecil dan halus",
+    nostrils:"Sedang / proporsional",
+    lips:"Bentuk bibir lebar", ears:"Sedang / proporsional",
+    skinTone:"Putih terang", skinTexture:"Halus alami dengan pori-pori halus",
+    hairline:"Normal dan proporsional", hair:"Rambut diikat ke belakang",
+    mole:"Tahi lalat di bawah mata kiri"
+  };
+  var wajahIds = [];
+
+  function makeWajahSelect(item){
+    var label = item[0], id = item[1], options = item[2];
+    wajahIds.push(id);
+    var wrap = document.createElement("div");
+    wrap.className = "field";
+    var lab = document.createElement("label");
+    lab.htmlFor = "w-" + id;
+    lab.textContent = label;
+    wrap.appendChild(lab);
+    var sel = document.createElement("select");
+    sel.id = "w-" + id;
+    sel.innerHTML = '<option value="">-- Pilih karakteristik --</option>' +
+      options.map(function(x){ return "<option>" + x + "</option>"; }).join("") +
+      '<option value="__custom">Isi sendiri...</option>';
+    if (WAJAH_PREFILL[id]) sel.value = WAJAH_PREFILL[id];
+    wrap.appendChild(sel);
+    var custom = document.createElement("input");
+    custom.type = "text";
+    custom.className = "custom";
+    custom.id = "w-" + id + "Custom";
+    custom.placeholder = "Ketik ciri khusus...";
+    custom.setAttribute("aria-label", "Isi ciri khusus " + label);
+    wrap.appendChild(custom);
+    sel.addEventListener("change", function(){
+      custom.classList.toggle("show", sel.value === "__custom");
+    });
+    return wrap;
+  }
+  Object.keys(WAJAH_GROUPS).forEach(function(key){
+    var container = $("w-" + key);
+    if (!container) return;
+    WAJAH_GROUPS[key].forEach(function(item){ container.appendChild(makeWajahSelect(item)); });
+  });
+
+  function wajahValue(id){
+    var sel = $("w-" + id);
+    if (!sel) return "";
+    return sel.value === "__custom" ? v("w-" + id + "Custom") : sel.value;
+  }
+  function wajahData(){
+    var rows = [];
+    wajahIds.forEach(function(id){
+      var val = wajahValue(id);
+      if (val) rows.push([WAJAH_LABELS[id], val]);
+    });
+    return rows;
+  }
+  function wajahIdentity(){
+    return [
+      ["Nama karakter", v("w-nama")],
+      ["Jenis kelamin", v("w-gender")],
+      ["Usia terlihat", v("w-usia")],
+      ["Latar penampilan", v("w-latar")]
+    ].filter(function(x){ return x[1]; });
+  }
+  function wajahHasData(){
+    var identity = wajahIdentity();
+    return wajahData().length > 0 ||
+      identity.some(function(x){ return x[0] !== "Jenis kelamin"; });
+  }
+  function setWajahStatus(text, warn){
+    var st = $("w-status");
+    if (!st) return;
+    st.textContent = text;
+    st.classList.toggle("warn", !!warn);
+  }
+
+  function genWajah(){
+    var data = wajahData();
+    var identity = wajahIdentity();
+    if (!data.length && !identity.some(function(x){ return x[0] !== "Jenis kelamin"; })){
+      setWajahStatus("DATA BELUM DIISI", true);
+      return "Silakan isi identitas karakter atau pilih minimal satu ciri anatomi, lalu tekan “Buat Master Prompt” kembali.";
+    }
+    var specLines = identity.concat(data)
+      .map(function(row){ return "- " + row[0] + ": " + row[1]; })
+      .join("\n");
+    var personality = v("w-kepribadian");
+    var ratio = v("w-ratio");
+    var expression = v("w-expression");
+    var strict = $("w-strict") && $("w-strict").checked;
+    var front = $("w-front") && $("w-front").checked;
+    var prompt = `MASTER PROMPT — 4-PANEL FACIAL CHARACTER REFERENCE SHEET
+
+TUJUAN
+
+Buat SATU LEMBAR GAMBAR referensi wajah karakter yang terdiri dari TEPAT EMPAT PANEL. Keempat panel harus menampilkan EMPAT SUDUT PANDANG dari SATU INDIVIDU YANG SAMA.
+
+Gunakan seluruh identitas dan pilihan anatomi karakter berikut sebagai acuan utama. Jangan menambahkan ciri anatomi yang bertentangan dengan pilihan pengguna.
+
+IDENTITAS DAN SPESIFIKASI KARAKTER
+
+${specLines}${personality ? "\n- Kepribadian dan kesan visual: " + personality : ""}
+
+
+==================================================
+TATA LETAK GAMBAR — TEPAT 4 PANEL
+==================================================
+
+Buat satu kanvas gambar dengan empat panel berukuran sama. Susun panel 1 dari sebelah kiri, panel 2 sebelah kanan, panel 3 di bawah panel 1, panel 4 di bawah panel 2.
+
+Urutan panel tidak boleh diubah.
+
+PANEL 1 — WAJAH TAMPAK DEPAN (FRONT VIEW 0°)
+
+- Wajah menghadap lurus ke arah kamera.
+- Kepala tegak dan tidak miring.
+- Posisi kamera sejajar dengan tinggi mata.
+- Kedua mata terlihat jelas dan menatap langsung ke kamera.
+- Tampilkan keseluruhan wajah dari garis rambut hingga dagu.
+- Perlihatkan bentuk wajah, kedua alis, kedua mata, hidung, pipi, bibir, rahang, dan dagu secara jelas.
+- Pertahankan proporsi wajah asli sesuai spesifikasi karakter.${front ? "\n- FRONT VIEW LOCK: Panel 1 wajib benar-benar tampak depan lurus 0° — kepala tidak menoleh ke kiri atau kanan, tidak miring, dan kedua mata simetris menatap langsung ke kamera. Kunci ini hanya berlaku untuk Panel 1; Panel 2, Panel 3, dan Panel 4 tetap mengikuti sudut pandangnya masing-masing." : ""}
+
+
+PANEL 2 — WAJAH TIGA PEREMPAT KIRI (LEFT 45° VIEW)
+
+- Gunakan karakter yang sama persis dengan Panel 1.
+- Putar kepala 45 derajat ke arah kiri karakter.
+- Tampilkan wajah dari sudut tiga perempat kiri.
+- Perlihatkan kontur dahi, tulang pipi, pipi, bentuk hidung, proyeksi bibir, rahang, dan dagu.
+- Tampilkan kedalaman wajah secara natural.
+- Jangan membuat wajah menjadi profil penuh.
+- Jangan mengubah bentuk atau identitas karakter.
+
+
+PANEL 3 — WAJAH TIGA PEREMPAT KANAN (RIGHT 45° VIEW)
+
+- Gunakan karakter yang sama persis dengan Panel 1 dan Panel 2.
+- Putar kepala 45 derajat ke arah kanan karakter.
+- Tampilkan wajah dari sudut tiga perempat kanan.
+- Perlihatkan kontur dahi, tulang pipi, pipi, bentuk hidung, proyeksi bibir, rahang, dan dagu.
+- Tampilkan kedalaman wajah secara natural.
+- Jangan membuat wajah menjadi profil penuh.
+- Jangan mengubah bentuk atau identitas karakter.
+
+
+PANEL 4 — WAJAH TAMPAK SAMPING (SIDE PROFILE 90°)
+
+- Gunakan karakter yang sama persis dengan tiga panel sebelumnya.
+- Tampilkan kepala dari sudut samping tepat 90 derajat.
+- Wajah menghadap ke kanan gambar.
+- Perlihatkan garis dahi, pangkal hidung, batang hidung, ujung hidung, lubang hidung, bibir atas, bibir bawah, dagu, garis rahang, telinga, dan bentuk kepala dari samping.
+- Perlihatkan proyeksi hidung, bibir, dan dagu secara jelas.
+- Jangan mengubah proporsi anatomi wajah.
+
+
+==================================================
+SPESIFIKASI KANVAS DAN KOMPOSISI
+==================================================
+
+- Rasio aspek keseluruhan gambar: ${ratio}.
+- Rasio tersebut berlaku untuk SATU KANVAS GAMBAR yang berisi keempat panel.
+- Jangan menerapkan rasio pilihan secara terpisah pada setiap panel.
+- Setiap panel memiliki lebar dan tinggi yang sama.
+- Setiap panel memiliki ukuran wajah dan jarak kamera yang konsisten.
+- Tidak boleh ada panel yang lebih besar atau lebih kecil.
+- Tidak boleh ada panel tambahan.
+- Setiap panel menampilkan kepala dari bagian paling atas rambut hingga pangkal leher.
+- Hanya kepala, wajah, dan leher yang terlihat; tanpa bahu dan tanpa pakaian.
+- Tidak boleh ada kerah, garis leher pakaian, atau kain yang terlihat.
+- Wajah tidak boleh terpotong.
+- Ekspresi wajah: ${expression}.
+- Gunakan ekspresi yang konsisten pada seluruh panel.
+- Latar belakang abu-abu muda polos dan seragam.
+- Pencahayaan studio lembut dan merata.
+- Arah pencahayaan dan intensitas cahaya harus konsisten.
+- Gunakan fotografi studio profesional.
+- Hasil akhir ultra-realistic, photorealistic.
+- Detail anatomi wajah harus tajam dan mudah diamati.
+
+==================================================
+DETAIL ANATOMI WAJAH YANG HARUS DIPERTAHANKAN
+==================================================
+
+Pertahankan seluruh detail anatomi yang dipilih pengguna, termasuk:
+
+1. Bentuk dan proporsi keseluruhan wajah.
+2. Tinggi dan bentuk dahi.
+3. Garis rambut dan bentuk hairline.
+4. Bentuk, ketebalan, dan lengkungan alis.
+5. Bentuk mata dan kelopak mata.
+6. Ukuran dan jarak antara kedua mata.
+7. Warna iris dan pupil.
+8. Bentuk batang dan ujung hidung.
+9. Bentuk lubang dan sayap hidung.
+10. Struktur tulang pipi dan volume pipi.
+11. Bentuk bibir atas dan bibir bawah.
+12. Lebar mulut.
+13. Bentuk rahang dan dagu.
+14. Bentuk serta posisi telinga.
+15. Warna dan tekstur kulit.
+16. Pori-pori dan detail permukaan kulit.
+17. Tahi lalat, bekas luka, dan lesung pipi.
+18. Model rambut, warna rambut, dan garis rambut.
+
+
+==================================================
+${strict ? "STRICT FACE ANATOMY & IDENTITY LOCK" : "FACE ANATOMY GUIDANCE"}
+==================================================
+
+${strict
+? `KEEMPAT PANEL WAJIB MENAMPILKAN SATU INDIVIDU YANG IDENTIK.
+
+Pertahankan identitas wajah yang sama pada seluruh sudut pandang.
+
+Jangan mengubah:
+- Bentuk dan proporsi wajah.
+- Struktur tulang wajah.
+- Bentuk dahi.
+- Tulang pipi.
+- Bentuk rahang dan dagu.
+- Bentuk dan jarak mata.
+- Bentuk alis.
+- Struktur hidung.
+- Bentuk bibir.
+- Bentuk telinga.
+- Warna dan tekstur kulit.
+- Model dan garis rambut.
+- Tahi lalat, bekas luka, dan ciri khas wajah.
+- Usia karakter.
+
+Perubahan yang diperbolehkan hanya perspektif visual akibat perubahan sudut kepala.
+
+Jangan membuat versi wajah yang berbeda untuk setiap panel.
+
+Jangan melakukan beautification, face slimming, face redesign, face replacement, atau perubahan identitas.
+
+Pertahankan asimetri alami wajah jika memang terdapat dalam karakter.`
+: `Ikuti seluruh pilihan anatomi dengan akurat. Pertahankan satu identitas karakter yang sama pada keempat panel. Perbedaan hanya boleh terjadi karena perubahan sudut pandang kepala.`}
+
+
+==================================================
+INSTRUKSI NEGATIF
+==================================================
+
+DILARANG:
+- Membuat lebih atau kurang dari empat panel.
+- Membuat empat orang atau empat karakter berbeda.
+- Mengulang sudut pandang yang sama.
+- Mengubah identitas wajah antarpanel.
+- Mengubah usia karakter.
+- Mengubah warna kulit.
+- Mengubah gaya rambut.
+- Mengubah bentuk mata, hidung, bibir, rahang, atau dagu.
+- Mengubah proporsi anatomi wajah.
+- Membuat sudut kamera yang salah.
+- Membuat panel 2 atau 3 menjadi tampak depan.
+- Membuat panel 4 menjadi sudut tiga perempat.
+- Memiringkan kepala secara tidak wajar.
+- Memotong bagian kepala atau dagu.
+- Membuat ukuran wajah berbeda antarpanel.
+- Membuat pencahayaan berbeda antarpanel.
+- Membuat latar belakang berbeda antarpanel.
+- Menampilkan bahu, pakaian, kerah, atau kain.
+- Menambahkan aksesori yang menutupi wajah.
+- Menggunakan kulit plastik atau efek beauty filter.
+- Menggunakan gaya kartun, ilustrasi, atau lukisan.
+- Menambahkan teks, label, watermark, bingkai dekoratif, atau panel tambahan.
+
+
+==================================================
+OUTPUT FINAL
+==================================================
+
+Hasilkan tepat SATU LEMBAR GAMBAR dengan rasio keseluruhan ${ratio}.
+
+Gambar harus berisi tepat EMPAT PANEL dengan ukuran yang sama, tersusun memutar dari kiri, kanan, bawah kiri, bawah kanan:
+
+PANEL 1: Tampak depan 0°.
+PANEL 2: Tiga perempat kiri 45°.
+PANEL 3: Tiga perempat kanan 45°.
+PANEL 4: Profil samping 90°.
+
+Keempat panel wajib memperlihatkan SATU KARAKTER YANG SAMA.
+
+Prioritaskan:
+1. Konsistensi identitas wajah.
+2. Ketepatan anatomi sesuai pilihan pengguna.
+3. Kejelasan empat sudut pandang.
+4. Proporsi wajah yang realistis.
+5. Detail kulit dan fitur wajah yang tajam.
+6. Keseragaman ukuran dan komposisi panel.
+
+Jangan menghasilkan gambar terpisah. Keempat sudut pandang harus berada dalam satu lembar gambar.`;
+    setWajahStatus("PROMPT SIAP DIGUNAKAN");
+    return prompt;
+  }
+
+  /* ----- Full Body 3 Panel (Character Body Reference Generator V1.2) ----- */
+  var FB_FIELD_IDS = [
+    'gender','age','height','weight','skin','body','bodyCurvy',
+    'posture','proportion','outfit','skirtStyle','top','bottom',
+    'color','fabric','fit','length','shoes','accessory','hairPosition'
+  ];
+  function fbValue(id){
+    var el = $('fb-' + id);
+    if (!el) return '';
+    if (el.value === 'Isi sendiri'){
+      var custom = $('fb-' + id + 'Custom');
+      return custom ? custom.value.trim() : '';
+    }
+    return el.value.trim();
+  }
+  function fbSyncCustom(id){
+    var select = $('fb-' + id), custom = $('fb-' + id + 'Custom');
+    if (!select || !custom) return;
+    var isCustom = select.value === 'Isi sendiri';
+    custom.classList.toggle('show', isCustom);
+    if (!isCustom) custom.value = '';
+  }
+  FB_FIELD_IDS.forEach(function(id){
+    var select = $('fb-' + id);
+    if (!select) return;
+    select.addEventListener('change', function(){ fbSyncCustom(id); });
+    fbSyncCustom(id);
+  });
+  function setFbStatus(text, warn){
+    var st = $('fb-status');
+    if (!st) return;
+    st.textContent = text;
+    st.classList.toggle('warn', !!warn);
+  }
+  function fbFaceFile(){
+    var input = $('fb-faceFile');
+    return input && input.files && input.files[0] ? input.files[0] : null;
+  }
+  function fbAddLine(arr, label, value){
+    if (value) arr.push(label + ': ' + value + '.');
+  }
+
+  function genFullbody(){
+    var name = v('fb-charName') || 'the character';
+    var lines = [];
+    var gender = fbValue('gender'), age = fbValue('age'), height = fbValue('height'),
+        weight = fbValue('weight'), skin = fbValue('skin'), body = fbValue('body'),
+        bodyCurvy = fbValue('bodyCurvy'), posture = fbValue('posture'),
+        proportion = fbValue('proportion');
+    var outfit = fbValue('outfit'), top = fbValue('top'),
+        skirtStyle = fbValue('skirtStyle'), bottom = fbValue('bottom'),
+        color = fbValue('color'), fabric = fbValue('fabric'), fit = fbValue('fit'),
+        length = fbValue('length'), shoes = fbValue('shoes'),
+        accessory = fbValue('accessory'), hairPosition = fbValue('hairPosition');
+
+    lines.push(
+      '# CHARACTER BODY REFERENCE SHEET — EXACTLY 3 PANELS',
+      '',
+      '## OBJECTIVE',
+      'Create ONE highly realistic, photorealistic professional character turnaround reference sheet using the uploaded FRONT-FACING FACE REFERENCE IMAGE as the identity source. The uploaded image is a face-only close-up reference. Generate the complete body and outfit from the written specifications below. Do not treat the face reference as a source for clothing or unseen body details.',
+      '',
+      '## OUTPUT SPECIFICATIONS',
+      '- Aspect ratio: ' + v('fb-ratio') + '.',
+      '- Target resolution: ' + v('fb-resolution') + '.',
+      '- Layout: EXACTLY THREE equal-sized vertical panels arranged horizontally in ONE image.',
+      '- Clean, straight vertical divisions; no borders, decorative frames, captions, labels, or panel numbers.',
+      '- All three panels must depict the exact same individual, at consistent scale and camera distance.',
+      '',
+      '## CHARACTER IDENTITY AND PHYSICAL DESCRIPTION',
+      'Character name / ID: ' + name + '.'
+    );
+
+    fbAddLine(lines, 'Gender presentation', gender);
+    fbAddLine(lines, 'Apparent age', age);
+    fbAddLine(lines, 'Height', height);
+    fbAddLine(lines, 'Weight', weight);
+    fbAddLine(lines, 'Body skin tone', skin);
+    fbAddLine(lines, 'Body type / build', body);
+    fbAddLine(lines, 'Curvy body shape / subtype', bodyCurvy);
+    fbAddLine(lines, 'Natural posture', posture);
+    fbAddLine(lines, 'Body proportions', proportion);
+
+    lines.push(
+      '',
+      '## STRICT FACE IDENTITY PRESERVATION',
+      $('fb-faceLock').checked
+        ? '- STRICT FACE IDENTITY LOCK: preserve the exact same facial identity from the uploaded face reference.'
+        : '- Preserve the facial identity from the uploaded face reference as closely as possible.',
+      '- Preserve facial geometry and proportions, eyes, eyebrows, nose, lips, jawline, chin, skin tone and natural skin texture, apparent age, hairline, hairstyle, hair length, and hair color.',
+      '- Do not beautify, redesign, reinterpret, age-shift, stylize, or replace the face.',
+      '- The face must remain recognizable and consistent in all three views.',
+      '- Do not invent a different face or use an unrelated identity.',
+      '',
+      '## BODY AND COSTUME SPECIFICATIONS'
+    );
+
+    fbAddLine(lines, 'Outfit category / style', outfit);
+    fbAddLine(lines, 'Top garment', top);
+    fbAddLine(lines, 'Bottom garment', bottom);
+    fbAddLine(lines, 'Skirt style / skirt length', skirtStyle);
+    fbAddLine(lines, 'Main clothing color', color);
+    fbAddLine(lines, 'Fabric / material', fabric);
+    fbAddLine(lines, 'Garment fit', fit);
+    fbAddLine(lines, 'Garment length / details', length);
+    fbAddLine(lines, 'Footwear', shoes);
+    fbAddLine(lines, 'Accessories', accessory);
+    fbAddLine(lines, 'Hair position / direction', hairPosition);
+    fbAddLine(lines, 'Additional costume instructions', v('fb-costumeNotes'));
+
+    if (![outfit, top, bottom, skirtStyle, color, fabric, fit, length, shoes, accessory].some(Boolean)){
+      lines.push('- Clothing must be a coherent, realistic outfit appropriate to the character; no specific garment has been supplied.');
+    }
+
+    lines.push(
+      '',
+      '## THREE-PANEL COMPOSITION — EXACT PANEL ORDER',
+      '### PANEL 1 — FRONT FULL-BODY VIEW',
+      '- Show the character standing upright and facing directly toward the camera.',
+      '- Entire body visible from the top of the head to the soles of both feet; absolutely no cropping.',
+      '- Both arms naturally relaxed at the sides; hands and fingers visible and anatomically correct.',
+      '- Feet positioned naturally, with a balanced neutral stance.',
+      '- Neutral relaxed facial expression; eye-level camera.',
+      '- Clearly show the complete front design and construction of the outfit.',
+      '',
+      '### PANEL 2 — SIDE / THREE-QUARTER FULL-BODY VIEW',
+      '- Show the same character in a natural three-quarter view, body rotated approximately 45 degrees.',
+      '- Entire body visible from head to feet, with no cropping.',
+      '- Head naturally aligned with the body; arms relaxed.',
+      '- Clearly reveal the side silhouette, garment fit, garment layering, and body proportions.',
+      '- Do not change the face, hairstyle, body build, costume, or accessories.',
+      '',
+      '### PANEL 3 — BACK FULL-BODY VIEW',
+      '- Show the same character with their back directly facing the camera.',
+      '- Entire body visible from head to feet, with no cropping.',
+      '- Arms naturally relaxed at the sides.',
+      '- Clearly show the rear hairstyle and the complete rear construction, seams, fit, and details of the outfit.',
+      '- Do not introduce new garments or accessories that were not specified.',
+      '',
+      '## STRICT CONTINUITY LOCKS'
+    );
+
+    lines.push(
+      $('fb-bodyLock').checked
+        ? '- STRICT BODY PROPORTION LOCK: identical height, shoulder width, torso length, waist, hip proportions, limb length, body mass, and posture across all three panels.'
+        : '- Maintain coherent and realistic body proportions across all three panels.'
+    );
+    lines.push(
+      $('fb-costumeLock').checked
+        ? '- STRICT FULL-BODY COSTUME CONSISTENCY LOCK: the exact same upper-body garments, lower-body garments, colors, materials, textures, cut, fit, length, seams, buttons, patterns, footwear, and accessories must remain unchanged in every panel.'
+        : '- Keep the outfit consistent across all three panels.'
+    );
+    lines.push(
+      $('fb-hairLock').checked
+        ? '- STRICT HAIRSTYLE CONSISTENCY LOCK: preserve the same haircut, length, texture, hairline, and color in every view.'
+        : '- Keep hairstyle and hair color consistent across all panels.'
+    );
+
+    if (hairPosition === 'Seluruh rambut jatuh ke belakang kedua bahu'){
+      lines.push(
+        '',
+        '## STRICT HAIR POSITION AND DIRECTION LOCK',
+        '- ALL long hair lengths must fall BEHIND BOTH SHOULDERS.',
+        '- No long strands may hang over the front of either shoulder or across the chest.',
+        '- FRONT VIEW: hair may naturally frame the sides of the face, but all long lengths remain behind the shoulders.',
+        '- THREE-QUARTER VIEW: keep all long hair behind the shoulder line.',
+        '- BACK VIEW: clearly show the natural full rear length of the hair falling down the back.',
+        '- Keep the selected hair placement physically consistent across all three views.'
+      );
+    } else if (hairPosition === 'Seluruh rambut jatuh ke depan melewati kedua bahu'){
+      lines.push(
+        '',
+        '## STRICT HAIR POSITION AND DIRECTION LOCK',
+        '- ALL long hair lengths must fall IN FRONT OF BOTH SHOULDERS.',
+        '- The hair must drape forward over both sides of the upper chest.',
+        '- FRONT VIEW: clearly show the hair lengths falling over both sides of the chest.',
+        '- THREE-QUARTER VIEW: maintain the forward placement on the visible shoulder side.',
+        '- BACK VIEW: the long hair must remain brought forward around the sides of the shoulders; do not create long hair lengths hanging down the back.',
+        '- The rear head and hairstyle structure must still be visible and anatomically coherent.',
+        '- Keep the selected hair placement physically consistent across all three views.'
+      );
+    } else if (hairPosition){
+      lines.push(
+        '',
+        '## STRICT HAIR POSITION AND DIRECTION LOCK',
+        '- Follow this exact user-defined hair placement in all three views: ' + hairPosition + '.',
+        '- Do not arbitrarily divide hair between the front and back of the shoulders.'
+      );
+    } else {
+      lines.push(
+        '',
+        '## HAIR POSITION',
+        '- Follow the natural hairstyle and hair placement shown by the face reference where visible.',
+        '- Maintain a physically plausible and consistent hairstyle across all three views.'
+      );
+    }
+
+    lines.push(
+      '- No costume substitution, color shift, fabric change, missing accessories, added accessories, or lower-body outfit redesign.',
+      '- No duplicated person within a panel. Exactly one depiction of the character in each panel.',
+      '- Anatomically correct human body, realistic hands and feet, natural joints, believable proportions.',
+      '',
+      '## STUDIO ENVIRONMENT',
+      '- ' + v('fb-background') + '.',
+      '- Consistent soft, even studio lighting across all three panels.',
+      '- Natural contact shadows beneath the feet.',
+      '- Professional character-reference photography; ' + v('fb-style') + '.',
+      '- Realistic skin, hair, and fabric textures.',
+      '- Identical camera distance, body scale, lens perspective, and lighting across panels.',
+      '- Each full body must fit entirely inside its own panel with comfortable space above the head and beneath the feet.',
+      '',
+      '## NEGATIVE INSTRUCTIONS',
+      '- No extra panels; no missing panels; no unequal panel widths.',
+      '- No head or feet cropped; no partial body; no close-up-only panels.',
+      '- No walking, sitting, running, dynamic action, exaggerated pose, or dramatic camera angle.',
+      '- No props, furniture, scenery, or distracting background elements.',
+      '- No text, labels, captions, logos, signatures, or watermarks.',
+      '- No illustration, anime, cartoon, CGI-plastic appearance, or stylized anatomy.',
+      '- No face drift, identity drift, hairstyle changes, body-shape changes, clothing changes, duplicated limbs, malformed hands, or malformed feet.'
+    );
+
+    if (v('fb-extraNotes')){
+      lines.push('', '## ADDITIONAL USER INSTRUCTIONS', v('fb-extraNotes'));
+    }
+
+    lines.push(
+      '',
+      '## FINAL OUTPUT REQUIREMENT',
+      'Generate exactly ONE ' + v('fb-ratio') + ' photorealistic character reference sheet containing EXACTLY THREE equal vertical panels from left to right: (1) FRONT FULL-BODY VIEW, (2) SIDE / THREE-QUARTER FULL-BODY VIEW at approximately 45 degrees, and (3) BACK FULL-BODY VIEW. The same individual, same face identity, same body proportions, and exactly the same complete outfit must be maintained throughout. Professional live-action character turnaround reference quality.'
+    );
+
+    setFbStatus('Prompt berhasil dibuat ✓');
+    return lines.join('\n');
+  }
+
+  function fbSummary(){
+    var out = [];
+    out.push('CHARACTER: ' + (v('fb-charName') || 'Not specified'));
+    FB_FIELD_IDS.forEach(function(id){
+      var val = fbValue(id);
+      if (val) out.push(id.toUpperCase() + ': ' + val);
+    });
+    ['costumeNotes','extraNotes'].forEach(function(id){
+      if (v('fb-' + id)) out.push(id.toUpperCase() + ': ' + v('fb-' + id));
+    });
+    out.push('RATIO: ' + v('fb-ratio'));
+    out.push('RESOLUTION: ' + v('fb-resolution'));
+    out.push('STYLE: ' + v('fb-style'));
+    out.push('BACKGROUND: ' + v('fb-background'));
+    return out.join('\n');
+  }
+
+  function gridFor(n){
+    if (n <= 1) return "1 panel penuh";
+    if (n === 2) return "2 panel berjajar (2 kolom x 1 baris)";
+    if (n === 3) return "3 panel berjajar (3 kolom x 1 baris)";
+    if (n === 4) return "4 panel (2 kolom x 2 baris)";
+    if (n <= 6) return n + " panel (3 kolom x 2 baris)";
+    if (n <= 9) return n + " panel (3 kolom x 3 baris)";
+    return n + " panel (4 kolom, baris mengikuti jumlah panel)";
+  }
+
+  function genStoryboard(){
+    var judul = or(v("s-judul"), "Storyboard");
+    var ref = refs(v("s-ref"));
+    var rasio = v("s-rasio");
+    var gaya = v("s-gaya");
+    var adegan = lines(v("s-adegan"));
+    if (!adegan.length) adegan = ["[Tulis adegan panel pertama di sini]"];
+    var out = [
+      "PROMPT STORYBOARD — " + judul.toUpperCase(),
+      "Satu gambar grid, rasio " + rasio + ", tepat " + adegan.length + " panel sama besar: " + gridFor(adegan.length) + ".",
+      "Referensi karakter (lampirkan berurutan): " + ref,
+      "",
+      "GAYA VISUAL: " + gaya + ". Semua panel satu gaya, satu dunia, pencahayaan konsisten mengikuti waktu adegan.",
+      "",
+      "ISI SETIAP PANEL (berurutan dari kiri ke kanan, atas ke bawah):"
+    ];
+    adegan.forEach(function(a, i){ out.push("Panel " + (i+1) + ": " + a); });
+    out.push(
+      "",
+      "KUNCI KONSISTENSI:",
+      "- Wajah, rambut, dan kostum setiap karakter di semua panel harus persis mengikuti referensi " + ref + " — orang yang sama, pakaian yang sama, tidak berubah antar panel.",
+      "- Setiap panel adalah satu momen adegan yang utuh dan mudah dibaca: posisi karakter jelas, ekspresi sesuai emosi adegan.",
+      "- Garis pemisah antar panel tipis berwarna putih, semua panel ukuran persis sama, tidak ada panel yang lebih besar.",
+      "",
+      "LARANGAN:",
+      "- Tanpa teks, tanpa label, tanpa nomor panel, tanpa caption, tanpa logo, tanpa watermark di dalam gambar.",
+      "- Tanpa gelembung dialog, tanpa tulisan yang terbaca pada benda atau latar.",
+      "- Jangan menambah karakter baru yang tidak ada di referensi."
+    );
+    return out.join("\n");
+  }
+
+  /* ----- Klip Drama: Master Template A-L dengan acuan storyboard ----- */
+  function klipRefNames(text){
+    return (text || "").split(/[\s,;]+/).map(function(x){
+      return x.replace(/^@+/, "").trim();
+    }).filter(Boolean);
+  }
+  function klipJoinRefs(names){
+    var at = names.map(function(x){ return "@" + x; });
+    if (at.length <= 1) return at.join("");
+    return at.slice(0, -1).join(", ") + " dan " + at[at.length - 1];
+  }
+  function klipDialogRows(){
+    return Array.prototype.slice.call(document.querySelectorAll("#k-dialog-list .k-dialog-row"));
+  }
+  function klipRenumberDialogs(){
+    klipDialogRows().forEach(function(row, i){
+      row.querySelector(".k-dialog-title").textContent = "Dialog " + (i + 1);
+      row.querySelector(".k-dialog-remove").style.display =
+        klipDialogRows().length > 1 ? "" : "none";
+    });
+  }
+  function klipAddDialog(nama, intonasi, dialog){
+    var list = $("k-dialog-list");
+    if (!list) return;
+    var row = document.createElement("div");
+    row.className = "k-dialog-row";
+    row.innerHTML =
+      '<div class="k-dialog-head"><b class="k-dialog-title">Dialog</b>' +
+      '<button type="button" class="btn small k-dialog-remove">Hapus</button></div>' +
+      '<div class="row2">' +
+      '<div class="field"><label>Nama karakter</label><input type="text" class="d-nama" aria-label="Nama karakter dialog" placeholder="mis. Sinta"></div>' +
+      '<div class="field"><label>Intonasi / emosi</label><input type="text" class="d-intonasi" aria-label="Intonasi dialog" placeholder="mis. tenang, sopan"></div>' +
+      '</div>' +
+      '<div class="field"><label>Dialog persis</label><textarea class="d-dialog" aria-label="Dialog persis" rows="2" placeholder="Tulis dialog persis seperti yang diucapkan"></textarea></div>';
+    row.querySelector(".d-nama").value = nama || "";
+    row.querySelector(".d-intonasi").value = intonasi || "";
+    row.querySelector(".d-dialog").value = dialog || "";
+    row.querySelector(".k-dialog-remove").addEventListener("click", function(){
+      row.remove();
+      klipRenumberDialogs();
+    });
+    list.appendChild(row);
+    klipRenumberDialogs();
+  }
+  function klipSetDialogs(dialogs){
+    var list = $("k-dialog-list");
+    if (!list) return;
+    list.innerHTML = "";
+    (dialogs && dialogs.length ? dialogs : [{}, {}]).forEach(function(d){
+      klipAddDialog(d.nama, d.intonasi, d.dialog);
+    });
+  }
+  var KLIP_EXAMPLE_DIALOGS = [
+    {nama:"Pelanggan", intonasi:"angkuh, meremehkan",
+     dialog:"Cepat ya, jangan sampai pakaian saya rusak seperti laundry sebelah."},
+    {nama:"Sinta", intonasi:"tenang, sopan",
+     dialog:"Baik, Bu. Nanti saya kabari kalau sudah selesai."}
+  ];
+  function klipMissing(){
+    var missing = [];
+    if (!klipRefNames(v("k-ref-karakter")).length) missing.push("referensi karakter");
+    if (!v("k-judul")) missing.push("judul proyek");
+    if (!v("k-lokasi")) missing.push("lokasi");
+    var hasDialog = klipDialogRows().some(function(row){
+      return row.querySelector(".d-dialog").value.trim();
+    });
+    if (!hasDialog) missing.push("dialog");
+    return missing;
+  }
+  function setKlipStatus(text, warn){
+    var st = $("k-status");
+    if (!st) return;
+    st.textContent = text;
+    st.classList.toggle("warn", !!warn);
+  }
+
+  function genKlip(){
+    var charRefs = klipRefNames(v("k-ref-karakter"));
+    var boardRefs = klipRefNames(v("k-ref-storyboard"));
+    var board = boardRefs.length ? boardRefs[0] : "";
+    var panel = or(v("k-panel"), "1");
+    var allRefs = charRefs.concat(board ? [board] : []);
+    var refLine = allRefs.length
+      ? allRefs.map(function(x){ return "@" + x; }).join(" ")
+      : "@NamaWajah @NamaKostum @Storyboard";
+    var acuan;
+    if (charRefs.length && board){
+      acuan = klipJoinRefs(charRefs) + " adalah satu-satunya sumber identitas semua karakter — identitas wajib 100% mengikuti gambar referensi ini, tanpa keterangan teks. @" +
+        board + " hanya acuan komposisi dan urutan adegan panel " + panel +
+        ", jangan meniru wajah dari storyboard, dan jangan pakai panel storyboard sebagai first frame.";
+    } else if (charRefs.length){
+      acuan = klipJoinRefs(charRefs) +
+        " adalah satu-satunya sumber identitas semua karakter — identitas wajib 100% mengikuti gambar referensi ini, tanpa keterangan teks.";
+    } else {
+      acuan = "[Gambar referensi karakter wajib diisi — identitas semua karakter hanya dari gambar referensi, tanpa keterangan teks; storyboard hanya acuan komposisi panel " +
+        panel + ", jangan meniru wajah dari storyboard, jangan pakai panel storyboard sebagai first frame.]";
+    }
+    var identityLock = "Identitas semua karakter wajib 100% mengikuti gambar referensi yang dilampirkan (" +
+      (charRefs.length
+        ? charRefs.map(function(x){ return "@" + x; }).join(" ")
+        : "[nama referensi karakter wajib diisi]") +
+      "). Wajah, rambut, tubuh, dan kostum setiap karakter harus persis sama dengan gambar referensinya masing-masing, tanpa diubah, tanpa ditambah, tanpa dikurangi. Dilarang mendeskripsikan atau menafsirkan identitas karakter dengan teks; gambar referensi adalah satu-satunya sumber identitas. Jangan mengubah identitas karakter di antara shot atau klip.";
+    var dialogLines = [];
+    klipDialogRows().forEach(function(row){
+      var nama = row.querySelector(".d-nama").value.trim();
+      var intonasi = row.querySelector(".d-intonasi").value.trim();
+      var dialog = row.querySelector(".d-dialog").value.trim()
+        .replace(/^["“]|["”]$/g, "");
+      if (!dialog) return;
+      dialogLines.push("- " + or(nama, "Karakter") +
+        (intonasi ? " (" + intonasi + ")" : "") + ": \"" + dialog + "\"");
+    });
+    if (!dialogLines.length) dialogLines.push("- Dialog: [belum diisi]");
+    var missing = klipMissing();
+    setKlipStatus(missing.length
+      ? "PERIKSA: " + missing.join(", ") + " belum diisi"
+      : "PROMPT SIAP DIGUNAKAN", missing.length > 0);
+    return [
+      refLine,
+      "",
+      "## A. PROJECT IDENTITY",
+      "- Judul proyek: " + or(v("k-judul"), "[JUDUL DRAMA]"),
+      "- Genre: " + or(v("k-genre"), "[GENRE]"),
+      "- Platform video: " + v("k-platform"),
+      "- Rasio: " + v("k-rasio"),
+      "- Durasi klip: " + v("k-durasi"),
+      "- Resolusi: " + v("k-resolusi"),
+      "- Gaya: " + or(v("k-gaya"), "Cinematic live-action, photorealistic"),
+      "- Kualitas: " + or(v("k-kualitas"), "Professional Indonesian television drama"),
+      "- Acuan gambar: " + acuan,
+      "",
+      "## B. SCENE INFORMATION",
+      "- Nomor adegan: " + or(v("k-nomor"), "Klip 1") + ", panel storyboard " + panel,
+      "- Lokasi: " + or(v("k-lokasi"), "[LOKASI]"),
+      "- Waktu: " + v("k-waktu"),
+      "- Tujuan emosional: " + or(v("k-tujuan"), "[TUJUAN ADEGAN]"),
+      "- Kondisi cerita sebelum adegan: " + or(v("k-sebelum"), "[KONDISI SEBELUMNYA]"),
+      "- Kondisi cerita setelah adegan: " + or(v("k-sesudah"), "[KONDISI BERIKUTNYA]"),
+      "",
+      "## C. CHARACTER IDENTITY LOCK",
+      identityLock,
+      "",
+      "## D. LOCATION AND PROP LOCK",
+      or(v("k-prop-lock"),
+        "Gunakan referensi lokasi dan properti yang tersedia. Pertahankan tata letak ruangan, posisi pintu, jendela, dan furnitur, bentuk, ukuran, dan warna benda, arah pencahayaan, dan posisi properti antar-shot. Jangan menciptakan perubahan lokasi tanpa instruksi."),
+      "",
+      "## E. ACTION SEQUENCE",
+      "- 0,0–0,5 detik: " + or(v("k-aksi-1"), "Posisi awal sudah siap, tidak ada pembuka diam."),
+      "- 0,5–4 detik: " + or(v("k-aksi-2"), "[AKSI DAN DIALOG AWAL]"),
+      "- 4–8 detik: " + or(v("k-aksi-3"), "[AKSI UTAMA]"),
+      "- 8–10 detik: " + or(v("k-aksi-4"), "[REAKSI PENUTUP, POSISI AKHIR JELAS]"),
+      "Gerakan real-time normal 1x, tanpa slow motion, setiap gerakan ada awal, proses, dan akhir yang jelas, karakter tidak berpindah posisi tiba-tiba.",
+      "",
+      "## F. BODY LANGUAGE AND PERFORMANCE",
+      or(v("k-performa"),
+        "Ekspresi benar-benar sesuai emosi dialog, arah pandangan ke lawan bicara, tidak menatap kamera. Akting natural, tidak kaku, tidak berlebihan. Maksimal dua wajah berbicara."),
+      "",
+      "## G. PHYSICAL INTERACTION",
+      or(v("k-interaksi"),
+        "Satu prop sederhana dipegang diam atau diam di tempatnya. Hindari benda jatuh, mengambil benda dari lantai/saku, membungkuk, dan berjalan melintasi frame bila posisi bisa dipre-pose sejak awal. Benda yang disentuh, tangan yang dipakai, dan titik kontaknya jelas, bentuk benda konsisten sampai akhir."),
+      "",
+      "## H. CAMERA DIRECTION",
+      "- Jenis shot: " + v("k-shot"),
+      "- Posisi kamera: " + or(v("k-posisi-kamera"), "[POSISI KAMERA]"),
+      "- Gerakan kamera: " + v("k-gerakan-kamera"),
+      "- Fokus: " + or(v("k-fokus"), "Wajah karakter yang sedang berbicara"),
+      "- Transisi: " + or(v("k-transisi"), "Tidak ada, satu shot utuh tanpa cut"),
+      "",
+      "## I. DIALOGUE AND AUDIO",
+      "- Bahasa dialog: Bahasa Indonesia natural, mulai detik 0,5"
+    ].concat(dialogLines).concat([
+      "- Lip-sync akurat sesuai ucapan, suara tiap karakter konsisten antar klip",
+      "- Audio lingkungan: " + or(v("k-ambience"), "Suara ruangan yang wajar"),
+      "- Musik: " + or(v("k-musik"), "Tanpa musik, tanpa teks/subtitle di dalam video"),
+      "",
+      "## J. CINEMATOGRAPHY",
+      "- Lighting: " + or(v("k-lighting"), "Pencahayaan natural sesuai waktu adegan, lembut dan realistis"),
+      "- Color grading: " + or(v("k-grading"), "Natural sinematik drama TV Indonesia"),
+      "- Depth of field: " + or(v("k-dof"), "Natural cinematic depth"),
+      "- Motion: " + or(v("k-motion"), "Natural human movement, real-time 1x"),
+      "- Atmosphere: " + or(v("k-atmosphere"), "Sesuai emosi cerita"),
+      "",
+      "## K. NEGATIVE CONSTRAINTS",
+      or(v("k-negatif"),
+        "Hindari face morphing dan perubahan identitas, perubahan pakaian, perubahan bentuk tubuh, gerakan patah atau tidak alami, tangan menembus objek, objek berubah bentuk atau menghilang, perpindahan posisi mendadak, kamera bergetar tanpa alasan, dialog tidak sinkron dengan bibir, menatap kamera, slow motion, teks, subtitle, label, logo, watermark, gelembung dialog, penambahan karakter atau kejadian yang tidak diminta."),
+      "",
+      "## L. FINAL QUALITY CONTROL",
+      "Periksa identitas semua karakter persis sama dengan gambar referensinya, kontinuitas lokasi dan properti, urutan aksi dan durasi, logika gerakan fisik, arah kamera, dialog dan lip-sync, dan kemungkinan gerakan yang sulit divisualisasikan. Jika ada konflik instruksi, selesaikan terlebih dahulu dan jelaskan risikonya.",
+      "",
+      "## OUTPUT",
+      "Satu prompt produksi final siap ditempel ke Google Flow. Identitas semua karakter hanya dari gambar referensi, tanpa keterangan teks; cerita dan dialog tidak diubah."
+    ]).join("\n");
+  }
+
+  function parseDuration(text){
+    var t = (text || "").trim();
+    var m = t.match(/^(\d+)\s*:\s*(\d{1,2})$/);
+    if (m) return parseInt(m[1],10)*60 + parseInt(m[2],10);
+    var n = parseInt(t,10);
+    return isNaN(n) ? 0 : n;
+  }
+  function fmtTime(sec){
+    var m = Math.floor(sec/60), s = sec % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  function genMusik(){
+    var judul = or(v("m-judul"), "Lagu Tanpa Judul");
+    var durasi = parseDuration(v("m-durasi"));
+    var ref = refs(v("m-ref"));
+    var mood = v("m-mood");
+    var adegan = lines(v("m-adegan"));
+    if (!adegan.length) adegan = ["[Tulis adegan klip pertama di sini]"];
+    var totalKlip = durasi ? Math.ceil(durasi/10) : adegan.length;
+    var out = [
+      "BREAKDOWN MUSIC VIDEO — " + judul.toUpperCase(),
+      "Durasi lagu: " + (durasi ? fmtTime(durasi) + " (" + durasi + " detik)" : "belum diisi") +
+        " = " + totalKlip + " klip x 10 detik" + (durasi && durasi % 10 ? " (klip terakhir dipotong saat editing agar pas)" : "") + ".",
+      "Referensi karakter (panggil berurutan sebagai chip gambar di setiap klip): " + ref,
+      "Suasana keseluruhan: " + mood + ".",
+      "",
+      "ATURAN SEMUA KLIP (berlaku untuk setiap klip di bawah):",
+      "- Vertikal 9:16, tepat 10 detik, fotorealistik, gerakan real-time kecepatan 1x, tanpa slow motion.",
+      "- TANPA dialog, TANPA lip-sync, mulut tidak bernyanyi mengikuti lirik. Lagu asli ditambahkan saat editing.",
+      "- Wajah, rambut, dan kostum karakter persis mengikuti referensi " + ref + " di semua klip; kostum hanya berganti bila hari/waktu cerita berubah.",
+      "- Karakter tidak menatap kamera. Tanpa teks, tanpa logo, tanpa watermark, tanpa tulisan terbaca.",
+      "- Gerakan sederhana dan natural, satu fokus adegan per klip, frame terakhir tetap hidup.",
+      ""
+    ];
+    adegan.forEach(function(a, i){
+      var start = i*10;
+      out.push("KLIP " + (i+1) + " (" + fmtTime(start) + "–" + fmtTime(start+10) + ")");
+      out.push("Adegan: " + a);
+      out.push("Prompt: Video vertikal 9:16 fotorealistik 10 detik, " + mood + ". " + a + ". Karakter persis mengikuti referensi " + ref + ", kostum sama seperti lembar karakter. Tanpa dialog, tanpa lip-sync, tidak menatap kamera, gerakan real-time natural, tanpa teks dan logo.");
+      out.push("");
+    });
+    if (totalKlip > adegan.length){
+      out.push("Catatan: lagu membutuhkan " + totalKlip + " klip, adegan yang ditulis baru " + adegan.length + " klip. Tambahkan " + (totalKlip - adegan.length) + " baris adegan lagi (satu baris = satu klip) agar breakdown lengkap sampai akhir lagu.");
+    } else if (durasi && adegan.length > totalKlip){
+      out.push("Catatan: adegan yang ditulis " + adegan.length + " klip, lebih banyak dari kebutuhan lagu (" + totalKlip + " klip). Pilih adegan terbaik atau persingkat daftarnya.");
+    }
+    return out.join("\n").trim();
+  }
+
+  function hashtags(judul, genre, platform){
+    var base = ["#dramaindonesia","#dramapendek","#dramaai","#fyp","#viral"];
+    var genreTags = {
+      "penghinaan & balas dendam":["#balasdendam","#dihina","#karma"],
+      "identitas tersembunyi terungkap":["#identitastersembunyi","#plotwist","#terungkap"],
+      "rumah tangga & pengkhianatan":["#rumahtangga","#pengkhianatan","#suamiistri"],
+      "keluarga & warisan":["#keluarga","#warisan","#dramakeluarga"],
+      "romantis mengharukan":["#romantis","#mengharukan","#cinta"]
+    };
+    var platformTags = {
+      "Facebook Reels":["#reels","#fbpro","#reelsindonesia"],
+      "TikTok":["#tiktokindonesia","#dramatiktok","#fypシ"],
+      "YouTube Shorts":["#shorts","#youtubeshorts","#shortsindonesia"]
+    };
+    var titleTag = "#" + judul.toLowerCase().replace(/[^a-z0-9\s]/g,"").trim().replace(/\s+/g,"");
+    var all = [titleTag].concat(genreTags[genre] || [], base, platformTags[platform] || []);
+    var seen = {}, uniq = [];
+    all.forEach(function(t){ if (t.length > 1 && !seen[t]){ seen[t]=1; uniq.push(t); } });
+    return uniq.join(" ");
+  }
+
+  function genCaption(){
+    var judul = or(v("c-judul"), "Drama Tanpa Judul");
+    var hook = or(v("c-hook"), "Akhirnya kebenaran terungkap!");
+    var genre = v("c-genre");
+    var platform = v("c-platform");
+    var episode = v("c-episode");
+    var judulBaris = judul.toUpperCase() + (episode ? " — " + episode : "");
+    return [
+      hook,
+      "",
+      judulBaris,
+      "",
+      "Yang selama ini diremehkan, akhirnya membuktikan siapa dirinya sebenarnya. Tonton sampai akhir, bagian paling mengejutkan ada di detik terakhir!",
+      "",
+      "Menurut kalian, dia pantas membalas atau memaafkan? Tulis pendapat kalian di komentar ya.",
+      "Jangan lupa like, bagikan ke teman yang suka drama seperti ini, dan ikuti akun ini supaya tidak ketinggalan kelanjutannya.",
+      "",
+      hashtags(judul, genre, platform),
+      "",
+      "—",
+      "Catatan upload (" + platform + "): pakai baris pertama di atas sebagai teks sampul video, dan sematkan komentar: \"Lanjut bagian berikutnya? Komentar LANJUT ya!\""
+    ].join("\n");
+  }
+
+  function costumeSection(title, a, b){
+    var x = [a, b].filter(Boolean);
+    return x.length
+      ? title + ":\n" + x.map(function(s){ return "- " + s; }).join("\n")
+      : title + ": Not specified in text — match the uploaded costume reference exactly; do not invent details.";
+  }
+  function joinPair(a, b, fallback){
+    var x = [a, b].filter(Boolean).join(" — ");
+    return x || fallback;
+  }
+
+  function genKostum(){
+    var name = or(v("g-nama"), "the character");
+    var profile = v("g-profil");
+    var pose = v("g-pose");
+    var fidelityText = {
+      maximum: "Maximum reference fidelity. Reproduce the costume as closely as the supplied reference images allow.",
+      strict: "Strict costume replication. Do not reinterpret, redesign, stylize, simplify, or approximate visible garment details.",
+      high: "High reference fidelity. Preserve all clearly visible defining costume characteristics."
+    }[v("g-fidelity")] || "";
+    var status = $("g-status");
+    if (status) status.textContent = "Instruksi siap. Lampirkan gambar karakter dan gambar referensi kostum saat mengirim prompt ini ke editor gambar Anda.";
+    return [
+      "COSTUME REPLACEMENT — STRICT CHARACTER IDENTITY AND OUTFIT REFERENCE LOCK",
+      "",
+      "TASK",
+      "Edit the supplied original character image by changing ONLY the costume elements specified below. The uploaded character image is the authoritative source for the person's identity and all non-costume visual information. The uploaded costume reference image(s) are the authoritative source for the replacement outfit.",
+      "",
+      "CHARACTER",
+      "Name: " + name,
+      profile ? "Detailed visual identity:\n" + profile
+              : "Detailed visual identity: Use only visible and supplied character-reference information. Do not invent missing physical traits.",
+      pose ? "Original pose / expression / camera view to preserve:\n" + pose
+           : "Pose / expression / camera view: Preserve the original character image exactly.",
+      "",
+      "REFERENCE IMAGE PRIORITY",
+      "1. ORIGINAL CHARACTER IMAGE: preserve the exact same person and all non-costume details.",
+      "2. COSTUME REFERENCE IMAGE(S): reproduce the outfit with the highest possible visual similarity, using the references as the source of truth for garment design, color, fabric, construction, fit, proportions, and visible details.",
+      fidelityText,
+      "",
+      costumeSection("COSTUME SPECIFICATION — TOP", v("g-atasan-detail"), v("g-atasan-bahan")),
+      "",
+      costumeSection("COSTUME SPECIFICATION — BOTTOM", v("g-bawahan-detail"), v("g-bawahan-bahan")),
+      "",
+      costumeSection("COSTUME SPECIFICATION — ACCESSORIES", v("g-aksesori-detail"), v("g-aksesori-bahan")),
+      "",
+      costumeSection("COSTUME SPECIFICATION — FOOTWEAR", v("g-sepatu-detail"), v("g-sepatu-bahan")),
+      "",
+      costumeSection("ADDITIONAL COSTUME DETAILS", v("g-detail-kostum"), ""),
+      "",
+      "STRICT IDENTITY PRESERVATION — DO NOT CHANGE",
+      or(v("g-pertahankan"), "Preserve the exact identity, face, hair, skin tone, body, anatomy, pose, expression, and gaze of the original character. No beautification, face swap, body reshaping, or anatomy change."),
+      "",
+      "EDITING SCOPE",
+      or(v("g-scope"), "Only explicitly specified costume elements may be changed."),
+      "Everything outside this permitted edit area must remain unchanged. Preserve the original background, environment, camera angle, framing, lighting, pose, body position, expression, and image composition unless a change is explicitly requested.",
+      "",
+      "COSTUME REFERENCE MATCHING RULES",
+      "- Match the reference garment's exact visible color, hue, saturation, and color distribution.",
+      "- Match its silhouette, cut, neckline, collar, sleeve shape and length, waistline, hemline, garment length, fit, and proportions.",
+      "- Match visible fabric texture, material appearance, thickness, drape, folds, wrinkles, seams, stitching, hems, buttons, zippers, fasteners, panels, patterns, and decorative details.",
+      "- Match the accessories' design, number, size, color, material, and placement.",
+      "- Match the footwear's type, shape, toe design, heel height, sole, straps, laces, material, and color.",
+      "- Preserve small visible details. Do not replace them with generic approximations.",
+      "- Do not invent hidden garment details that cannot be verified from the reference images. For unseen areas, use a simple visually consistent continuation without adding new design elements.",
+      "- If multiple costume reference images show different angles of the same outfit, treat them as complementary views of one identical outfit, not as alternative designs.",
+      "- Do not mix garments or accessories from different references unless the specification explicitly requests it.",
+      "- Keep realistic fabric-to-body contact, natural folds, correct garment layering, and physically plausible fit.",
+      "",
+      or(v("g-aturan-sudut"), "Keep the same costume design from the front, side, back, and close-up views. Do not invent unseen back details; keep unknown areas neutral without new ornaments or features."),
+      "",
+      "ABSOLUTE NEGATIVE CONSTRAINTS",
+      "- No face change, face swap, facial reconstruction, beautification, age change, or identity drift.",
+      "- No body reshaping, body proportion change, anatomy change, limb alteration, hand or finger alteration, or skin-tone change.",
+      "- No hairstyle, hairline, hair color, or hair-length change.",
+      "- No pose, expression, gaze direction, camera, framing, background, or lighting change.",
+      "- No extra clothing, jewelry, accessories, patterns, logos, belts, bags, or decorative elements unless specified.",
+      "- Do not remove any specified costume element.",
+      "- Do not simplify, redesign, stylize, or substitute any garment.",
+      "- No melted fabric, distorted seams, fused accessories, malformed hands, duplicated limbs, or inconsistent garment geometry.",
+      "- Do not modify any part of the image outside the requested costume replacement.",
+      "",
+      "FINAL CHARACTER APPEARANCE AFTER COSTUME REPLACEMENT",
+      "The final result must depict the same character, " + name + ", with the original identity preserved and wearing the newly specified outfit. The final character description is:",
+      "- Character identity and physical appearance: " + (profile || "Retain only the physical characteristics visible in the original character reference image; do not invent missing details."),
+      "- Pose, expression, and camera presentation: " + (pose || "Keep the original pose, expression, gaze direction, camera angle, and framing unchanged."),
+      "- Final top: " + joinPair(v("g-atasan-detail"), v("g-atasan-bahan"), "Match the uploaded costume reference; do not invent details."),
+      "- Final bottom: " + joinPair(v("g-bawahan-detail"), v("g-bawahan-bahan"), "Match the uploaded costume reference; do not invent details."),
+      "- Final accessories: " + joinPair(v("g-aksesori-detail"), v("g-aksesori-bahan"), "Only accessories clearly present in the costume reference or explicitly specified."),
+      "- Final footwear: " + joinPair(v("g-sepatu-detail"), v("g-sepatu-bahan"), "Match the uploaded costume reference; do not invent details."),
+      "- Additional costume characteristics: " + (v("g-detail-kostum") || "Preserve all clearly visible details from the costume reference without adding unverified features."),
+      "",
+      "This final appearance description is a production target, not permission to alter the character's identity, anatomy, pose, or any non-costume element.",
+      "",
+      "FINAL OUTPUT REQUIREMENT",
+      "Produce a photorealistic edited image of the same original character wearing the specified reference-matched outfit. The person's face, hair, body, anatomy, pose, and all non-costume elements must remain as close to pixel-identical to the original image as the editing system allows. The replacement costume must closely match the uploaded costume reference images in every visible detail. Prioritize identity preservation and costume-reference accuracy over creative interpretation.",
+      "",
+      "IMPORTANT WORKFLOW",
+      "Use the uploaded original character image as the image to edit. Use the uploaded costume image(s) only as clothing references. Do not treat the costume reference as a replacement character or copy its person's face or body."
+    ].join("\n");
+  }
+
+  var GENERATORS = {
+    wajah: genWajah, fullbody: genFullbody, storyboard: genStoryboard,
+    klip: genKlip, musik: genMusik, caption: genCaption, kostum: genKostum
+  };
+  var FILE_NAMES = {
+    wajah:"master-prompt-4-panel-wajah", fullbody:"prompt-full-body-3-panel",
+    storyboard:"prompt-storyboard", klip:"master-prompt-video-a-l",
+    musik:"breakdown-music-video", caption:"caption-hashtag",
+    kostum:"instruksi-penggantian-kostum"
+  };
+
+  function updateCount(key){
+    var out = $("out-" + key), c = $("count-" + key);
+    if (out && c) c.textContent = out.value.length.toLocaleString("id-ID") + " karakter";
+  }
+  function generate(key, silent){
+    var out = $("out-" + key);
+    if (!out || !GENERATORS[key]) return;
+    if (key === "fullbody"){
+      var file = fbFaceFile();
+      if (!file){
+        setFbStatus("Unggah referensi wajah terlebih dahulu", true);
+        if (!silent){
+          toast("Unggah referensi wajah terlebih dahulu.");
+          $("fb-faceFile").focus();
+        }
+        return;
+      }
+      if (!file.type.startsWith("image/")){
+        setFbStatus("File harus berupa gambar", true);
+        if (!silent) toast("File harus berupa gambar.");
+        return;
+      }
+    }
+    if (key === "klip" && !klipRefNames(v("k-ref-karakter")).length){
+      setKlipStatus("GAMBAR REFERENSI KARAKTER WAJIB DIISI — IDENTITAS HANYA DARI GAMBAR REFERENSI", true);
+      if (!silent){
+        toast("Gambar referensi karakter wajib diisi — identitas hanya dari gambar referensi, tanpa keterangan teks.");
+        $("k-ref-karakter").focus();
+      }
+      return;
+    }
+    out.value = GENERATORS[key]();
+    updateCount(key);
+    if (!silent) toast(key === "wajah" && !wajahHasData()
+      ? "Data belum diisi — isi identitas atau pilih ciri anatomi dulu."
+      : key === "klip" && klipMissing().length
+        ? "Prompt dibuat, tapi periksa: " + klipMissing().join(", ") + " belum diisi."
+        : "Prompt berhasil dibuat — tinggal salin dan tempel.");
+  }
+
+  /* ---------------- Examples ---------------- */
+  var EXAMPLES = {
+    wajah: {"w-nama":"dian","w-gender":"Perempuan","w-usia":"25 tahun","w-latar":"Indonesia / Asia Tenggara","w-kepribadian":"","w-ratio":"16:9 (landscape)","w-expression":"Netral dan rileks","w-faceShape":"Oval","w-proportion":"Proporsional seimbang","w-forehead":"Dahi sedang / proporsional","w-cheekbone":"Sedang / tidak terlalu menonjol","w-jaw":"Lembut dan membulat","w-chin":"Lancip","w-eyeShape":"Bulat","w-eyeSize":"Sedang / proporsional","w-eyeColor":"Biru","w-eyeSpacing":"Proporsional / normal","w-eyebrow":"Melengkung lembut","w-eyelid":"","w-noseBridge":"Lurus dan proporsional","w-noseTip":"Kecil dan halus","w-nostrils":"Sedang / proporsional","w-cheeks":"","w-lips":"Bentuk bibir lebar","w-mouth":"","w-ears":"Sedang / proporsional","w-skinTone":"Putih terang","w-skinTexture":"Halus alami dengan pori-pori halus","w-hairline":"Normal dan proporsional","w-hair":"Rambut diikat ke belakang","w-mole":"Tahi lalat di bawah mata kiri","w-scar":"","w-dimple":"","w-special":""},
+    storyboard: {"s-judul":"Sinta di Laundry — Klip 1","s-rasio":"16:9","s-ref":"@SintaWajah, @SintaLaundry","s-gaya":"fotorealistik, sinematik drama TV Indonesia","s-adegan":"Sinta membuka pintu laundry pagi hari, cahaya matahari masuk, tumpukan pakaian bersih di meja\nPelanggan perempuan angkuh melempar kantong pakaian ke meja, Sinta menatap tenang\nSinta memegang nota pembayaran lama, ekspresi berubah terkejut\nSinta berdiri tegak di depan mesin cuci, menatap pelanggan dengan berani"},
+    klip: {"k-ref-karakter":"SintaWajah, SintaLaundry","k-ref-storyboard":"StoryboardSintaKlip1","k-panel":"2","k-judul":"Sinta di Laundry","k-genre":"Drama rumah tangga / penghinaan dan pembalasan","k-platform":"Google Flow Omni Flash 1.2, mode Ingredients/Reference","k-rasio":"Vertical 9:16","k-durasi":"10 detik","k-resolusi":"360p","k-gaya":"Cinematic live-action, photorealistic","k-kualitas":"Professional Indonesian television drama","k-nomor":"Klip 1","k-waktu":"Pagi hari","k-lokasi":"Laundry kecil, meja counter, rak pakaian bersih, mesin cuci berjajar","k-tujuan":"Sinta dihina pelanggan, tetap tenang","k-sebelum":"Sinta baru membuka laundry","k-sesudah":"Sinta menemukan nota lama","k-prop-lock":"Pertahankan tata letak laundry seperti storyboard: meja counter di tengah, tumpukan pakaian bersih terlipat, rak pakaian, mesin cuci berjajar, pintu kaca di sisi kiri, cahaya matahari pagi masuk dari pintu. Prop klip ini: kantong pakaian diam di atas meja counter. Bentuk, ukuran, warna, dan posisi prop konsisten, tidak berpindah sendiri.","k-aksi-1":"Posisi awal sudah siap sesuai panel storyboard, tidak ada pembuka diam. Kantong pakaian sudah di atas meja counter, pelanggan angkuh berdiri di depan counter, Sinta di belakang meja menatap tenang.","k-aksi-2":"Pelanggan menatap meremehkan dan berbicara kepada Sinta.","k-aksi-3":"Sinta menjawab dengan tenang, keduanya saling menatap.","k-aksi-4":"Reaksi penutup: pelanggan terdiam kesal, Sinta tetap tenang; posisi akhir jelas untuk sambungan klip berikutnya.","k-performa":"Ekspresi benar-benar sesuai emosi dialog, arah pandangan ke lawan bicara, tidak menatap kamera. Akting natural, tidak kaku, tidak berlebihan. Maksimal dua wajah berbicara.","k-interaksi":"Satu prop sederhana dipegang diam atau diam di tempatnya. Hindari benda jatuh, mengambil benda dari lantai/saku, membungkuk, dan berjalan melintasi frame bila posisi bisa dipre-pose sejak awal. Benda yang disentuh, tangan yang dipakai, dan titik kontaknya jelas, bentuk benda konsisten sampai akhir.","k-shot":"Medium shot","k-gerakan-kamera":"Diam, atau mengikuti perlahan mengikuti adegan","k-posisi-kamera":"Di depan counter, sejajar tinggi mata, Sinta dan pelanggan terlihat dari pinggang ke atas","k-fokus":"Wajah karakter yang sedang berbicara","k-transisi":"Tidak ada, satu shot utuh tanpa cut","k-ambience":"Suara mesin cuci samar","k-musik":"Tanpa musik, tanpa teks/subtitle di dalam video","k-lighting":"Cahaya matahari pagi natural dari pintu kaca, lembut dan realistis","k-grading":"Natural sinematik drama TV Indonesia","k-atmosphere":"Sesuai emosi cerita","k-dof":"Natural cinematic depth","k-motion":"Natural human movement, real-time 1x","k-negatif":"Hindari face morphing dan perubahan identitas, perubahan pakaian, perubahan bentuk tubuh, gerakan patah atau tidak alami, tangan menembus objek, objek berubah bentuk atau menghilang, perpindahan posisi mendadak, kamera bergetar tanpa alasan, dialog tidak sinkron dengan bibir, menatap kamera, slow motion, teks, subtitle, label, logo, watermark, gelembung dialog, penambahan karakter atau kejadian yang tidak diminta."},
+    musik: {"m-judul":"Kenangan di Ujung Senja","m-durasi":"4:32","m-ref":"@SintaWajah, @SintaLaundry","m-mood":"romantis melankolis, cahaya senja hangat","m-adegan":"Sinta berjalan pelan di tepi danau saat senja, angin meniup rambutnya ke belakang\nSinta duduk di bangku kayu, menatap foto lama di tangannya, tersenyum sedih\nSinta berdiri di tengah ladang bunga, memejamkan mata, cahaya emas menyinari wajahnya\nSinta berjalan menjauh di jalan setapak, kamera diam, langit oranye perlahan gelap"},
+    caption: {"c-judul":"Laundry Milik Sinta","c-hook":"Dihina karena laundry kecil, ternyata ruko ini atas namanya sendiri!","c-genre":"penghinaan & balas dendam","c-platform":"Facebook Reels","c-episode":"Bagian 1"},
+    kostum: {"g-nama":"Sinta","g-profil":"Perempuan Indonesia 29 tahun, wajah oval lembut, mata cokelat gelap besar, alis natural tebal, hidung proporsional, bibir natural, kulit sawo matang terang, tahi lalat kecil di pipi kiri, rambut hitam panjang bergelombang belah tengah seluruhnya jatuh ke belakang bahu, tinggi 160 cm, tubuh ramping proporsional.","g-pose":"Berdiri tegak full body menghadap kamera, ekspresi netral lembut dengan senyum sangat tipis, lengan rileks di sisi tubuh, sudut kamera sejajar mata, seluruh tubuh dari kepala sampai kaki terlihat.","g-pertahankan":"Pertahankan identitas wajah, bentuk kepala, mata, hidung, bibir, telinga, warna kulit, rambut, garis rambut, leher, bahu, bentuk tubuh, proporsi anatomi, ukuran anggota badan, tangan, jari, kaki, pose, ekspresi, arah pandang, dan seluruh bagian selain kostum. Jangan melakukan beautification, face swap, body reshaping, atau perubahan anatomi.","g-fidelity":"maximum","g-scope":"Hanya pakaian dan aksesori yang secara eksplisit tercantum pada tabel kostum.","g-atasan-detail":"Gaun terusan (dress) elegan lengan 3/4, kerah V modest, potongan pas badan di pinggang, rok A-line jatuh sampai bawah lutut (bukan atasan dan bawahan terpisah)","g-atasan-bahan":"Warna marun pekat, bahan satin matte tidak mengkilap berlebihan, jahitan rapi, resleting tersembunyi di belakang","g-bawahan-detail":"Tidak ada bawahan terpisah — bagian rok menyatu dengan gaun satu potong","g-bawahan-bahan":"Warna dan bahan sama persis dengan bagian atas gaun, tanpa belahan tinggi","g-aksesori-detail":"Anting stud kecil, kalung tipis dengan liontin kecil, jam tangan sederhana di pergelangan kiri","g-aksesori-bahan":"Anting dan kalung warna emas lembut, ukuran kecil dan tidak mencolok; jam tangan tali hitam sederhana","g-sepatu-detail":"Sepatu hak tertutup (pumps) ujung runcing","g-sepatu-bahan":"Warna hitam, hak 5 cm, bahan kulit matte, tanpa tali","g-detail-kostum":"Tanpa motif dan tanpa logo. Lipatan rok jatuh natural mengikuti bentuk tubuh. Detail belakang sederhana mengikuti referensi, tanpa ornamen tambahan.","g-aturan-sudut":"Pertahankan desain yang sama pada tampak depan, samping, belakang, dan close-up. Jangan menciptakan detail bagian belakang yang tidak terlihat pada referensi; jika tidak diketahui, pertahankan secara netral tanpa menambahkan ornamen atau fitur baru."}
+  };
+
+  /* ---------------- Tabs ---------------- */
+  function activate(key){
+    document.querySelectorAll(".tab").forEach(function(t){
+      t.setAttribute("aria-selected", t.getAttribute("data-tab") === key ? "true" : "false");
+    });
+    document.querySelectorAll(".panel").forEach(function(p){
+      p.classList.toggle("active", p.id === "panel-" + key);
+    });
+  }
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.addEventListener("click", function(){ activate(t.getAttribute("data-tab")); });
+  });
+  document.querySelectorAll("[data-goto]").forEach(function(b){
+    b.addEventListener("click", function(){
+      activate(b.getAttribute("data-goto"));
+      document.querySelector("nav.tabs").scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  });
+
+  /* ---------------- Buttons ---------------- */
+  document.querySelectorAll("[data-gen]").forEach(function(b){
+    b.addEventListener("click", function(){ generate(b.getAttribute("data-gen")); });
+  });
+  document.querySelectorAll("[data-example]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var key = b.getAttribute("data-example");
+      var data = EXAMPLES[key] || {};
+      Object.keys(data).forEach(function(id){ if ($(id)) $(id).value = data[id]; });
+      if (key === "wajah"){
+        if ($("w-strict")) $("w-strict").checked = true;
+        if ($("w-front")) $("w-front").checked = true;
+        document.querySelectorAll("#panel-wajah .custom").forEach(function(c){
+          c.value = ""; c.classList.remove("show");
+        });
+      }
+      if (key === "klip") klipSetDialogs(KLIP_EXAMPLE_DIALOGS);
+      generate(key, true);
+      toast("Contoh terisi — silakan ganti dengan data Anda.");
+    });
+  });
+  document.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var key = b.getAttribute("data-copy");
+      var out = $("out-" + key);
+      if (key === "wajah" && !wajahHasData()){
+        generate(key, true);
+        toast("Data belum diisi — isi identitas atau pilih ciri anatomi dulu.");
+        return;
+      }
+      if (key === "klip" && !klipRefNames(v("k-ref-karakter")).length){ generate(key); return; }
+      if (!out.value.trim()){ generate(key, true); }
+      function done(){
+        if (key === "wajah") setWajahStatus("PROMPT TERSALIN");
+        if (key === "klip" && !klipMissing().length) setKlipStatus("PROMPT TERSALIN");
+        toast("Berhasil disalin — siap ditempel.");
+      }
+      function fallback(){
+        out.focus(); out.select();
+        try { document.execCommand("copy"); done(); }
+        catch(e){ toast("Teks sudah terpilih — tekan salin pada keyboard Anda."); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(out.value).then(done, fallback);
+      } else { fallback(); }
+    });
+  });
+  document.querySelectorAll("[data-download]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var key = b.getAttribute("data-download");
+      var out = $("out-" + key);
+      if (key === "wajah" && !wajahHasData()){
+        generate(key, true);
+        toast("Data belum diisi — isi identitas atau pilih ciri anatomi dulu.");
+        return;
+      }
+      if (key === "klip" && !klipRefNames(v("k-ref-karakter")).length){ generate(key); return; }
+      if (!out.value.trim()){ generate(key, true); }
+      var blob = new Blob([out.value], {type:"text/plain;charset=utf-8"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = (FILE_NAMES[key] || "prompt") + ".txt";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+      toast("File TXT berhasil diunduh.");
+    });
+  });
+  document.querySelectorAll("textarea.output").forEach(function(t){
+    t.addEventListener("input", function(){ updateCount(t.id.replace("out-","")); });
+  });
+
+  /* ---------------- Ganti Kostum: local previews + reset ---------------- */
+  function previewFiles(inputId, targetId, multiple, emptyText){
+    var input = $(inputId), target = $(targetId);
+    if (!input || !target) return;
+    input.addEventListener("change", function(){
+      target.innerHTML = "";
+      var files = Array.prototype.slice.call(input.files || []);
+      if (!files.length){
+        target.innerHTML = '<span class="hint">' + emptyText + "</span>";
+        return;
+      }
+      files.forEach(function(file){
+        var reader = new FileReader();
+        reader.onload = function(e){
+          var img = document.createElement("img");
+          img.src = e.target.result;
+          img.className = multiple ? "thumb" : "main";
+          img.alt = file.name;
+          target.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+  }
+  previewFiles("g-file-karakter", "g-preview-karakter", false, "Belum ada gambar karakter.");
+  previewFiles("g-file-kostum", "g-preview-kostum", true, "Belum ada gambar kostum.");
+
+  var KOSTUM_DEFAULTS = {
+    "g-pertahankan": "Pertahankan identitas wajah, bentuk kepala, mata, hidung, bibir, telinga, warna kulit, rambut, garis rambut, leher, bahu, bentuk tubuh, proporsi anatomi, ukuran anggota badan, tangan, jari, kaki, pose, ekspresi, arah pandang, dan seluruh bagian selain kostum. Jangan melakukan beautification, face swap, body reshaping, atau perubahan anatomi.",
+    "g-scope": "Hanya pakaian dan aksesori yang secara eksplisit tercantum pada tabel kostum.",
+    "g-aturan-sudut": "Pertahankan desain yang sama pada tampak depan, samping, belakang, dan close-up. Jangan menciptakan detail bagian belakang yang tidak terlihat pada referensi; jika tidak diketahui, pertahankan secara netral tanpa menambahkan ornamen atau fitur baru."
+  };
+  var resetBtn = $("g-reset");
+  if (resetBtn) resetBtn.addEventListener("click", function(){
+    ["g-nama","g-profil","g-pose","g-atasan-detail","g-atasan-bahan","g-bawahan-detail",
+     "g-bawahan-bahan","g-aksesori-detail","g-aksesori-bahan","g-sepatu-detail",
+     "g-sepatu-bahan","g-detail-kostum"].forEach(function(id){ if ($(id)) $(id).value = ""; });
+    Object.keys(KOSTUM_DEFAULTS).forEach(function(id){ if ($(id)) $(id).value = KOSTUM_DEFAULTS[id]; });
+    if ($("g-fidelity")) $("g-fidelity").selectedIndex = 0;
+    if ($("g-file-karakter")) $("g-file-karakter").value = "";
+    if ($("g-file-kostum")) $("g-file-kostum").value = "";
+    $("g-preview-karakter").innerHTML = '<span class="hint">Belum ada gambar karakter.</span>';
+    $("g-preview-kostum").innerHTML = '<span class="hint">Belum ada gambar kostum.</span>';
+    $("out-kostum").value = "";
+    updateCount("kostum");
+    $("g-status").textContent = "Formulir telah direset. Isi kembali, atau klik Isi Contoh untuk contoh Sinta.";
+    toast("Formulir ganti kostum telah direset.");
+  });
+
+  /* ---------------- Wajah Karakter: salin data + reset ---------------- */
+  var wCopyData = $("w-copy-data");
+  if (wCopyData) wCopyData.addEventListener("click", function(){
+    var rows = [
+      ["Nama karakter", v("w-nama")],
+      ["Jenis kelamin", v("w-gender")],
+      ["Usia", v("w-usia")],
+      ["Latar penampilan", v("w-latar")]
+    ].concat(wajahData());
+    var txt = rows.filter(function(x){ return x[1]; })
+      .map(function(x){ return x[0] + ": " + x[1]; }).join("\n");
+    function done(){
+      setWajahStatus("DATA TERSALIN");
+      toast("Data karakter berhasil disalin.");
+    }
+    function fallback(){
+      setWajahStatus("SALIN MANUAL", true);
+      toast("Gagal menyalin otomatis — salin manual dari panel hasil.");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, fallback);
+    } else { fallback(); }
+  });
+
+  var wReset = $("w-reset");
+  if (wReset) wReset.addEventListener("click", function(){
+    ["w-nama","w-usia","w-kepribadian"].forEach(function(id){ if ($(id)) $(id).value = ""; });
+    if ($("w-gender")) $("w-gender").selectedIndex = 0;
+    if ($("w-latar")) $("w-latar").selectedIndex = 0;
+    wajahIds.forEach(function(id){
+      if ($("w-" + id)) $("w-" + id).value = "";
+      var custom = $("w-" + id + "Custom");
+      if (custom){ custom.value = ""; custom.classList.remove("show"); }
+    });
+    if ($("w-ratio")) $("w-ratio").value = "16:9 (landscape)";
+    if ($("w-expression")) $("w-expression").selectedIndex = 0;
+    if ($("w-strict")) $("w-strict").checked = true;
+    if ($("w-front")) $("w-front").checked = true;
+    $("out-wajah").value = "Master prompt akan muncul di sini setelah Anda menekan tombol “Buat Master Prompt”.";
+    updateCount("wajah");
+    setWajahStatus("MENUNGGU INPUT");
+    toast("Formulir wajah karakter telah direset.");
+  });
+
+
+  /* ---------------- Full Body 3 Panel: pratinjau wajah, salin, unduh, contoh, reset ---------------- */
+  var fbPreviewURL = null;
+  function fbClearPreview(){
+    if (fbPreviewURL){ URL.revokeObjectURL(fbPreviewURL); fbPreviewURL = null; }
+    var img = $("fb-facePreview");
+    img.removeAttribute("src");
+    img.classList.remove("show");
+  }
+  $("fb-faceFile").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    fbClearPreview();
+    if (!file) return;
+    if (!file.type.startsWith("image/")){
+      setFbStatus("File harus berupa gambar", true);
+      e.target.value = "";
+      return;
+    }
+    fbPreviewURL = URL.createObjectURL(file);
+    var img = $("fb-facePreview");
+    img.src = fbPreviewURL;
+    img.classList.add("show");
+    setFbStatus("Referensi wajah berhasil dimuat");
+  });
+
+  function fbCopyText(text){
+    if (!text){
+      setFbStatus("Tidak ada teks untuk disalin", true);
+      toast("Tidak ada teks untuk disalin.");
+      return;
+    }
+    function done(){
+      setFbStatus("Berhasil disalin ✓");
+      toast("Berhasil disalin — siap ditempel.");
+    }
+    function fallback(){
+      var area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){}
+      area.remove();
+      if (ok) done();
+      else {
+        setFbStatus("Gagal menyalin — pilih teks secara manual", true);
+        toast("Gagal menyalin — pilih teks secara manual.");
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+  $("fb-copy").addEventListener("click", function(){ fbCopyText(v("out-fullbody")); });
+  $("fb-summary").addEventListener("click", function(){ fbCopyText(fbSummary()); });
+  $("fb-download").addEventListener("click", function(){
+    var p = v("out-fullbody");
+    if (!p){
+      setFbStatus("Buat master prompt terlebih dahulu", true);
+      toast("Buat master prompt terlebih dahulu.");
+      return;
+    }
+    var blob = new Blob([p], {type:"text/plain;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = (v("fb-charName") || "character-body-reference")
+      .replace(/[^a-z0-9_-]/gi, "_") + "_master_prompt.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    setFbStatus("File TXT berhasil dibuat ✓");
+    toast("File TXT berhasil diunduh.");
+  });
+
+  var FB_EXAMPLE_RIN = {
+    "fb-charName":"rin","fb-gender":"Perempuan","fb-age":"18–24 tahun",
+    "fb-height":"175 cm","fb-weight":"71–75 kg",
+    "fb-skin":"Putih terang dengan undertone hangat","fb-body":"",
+    "fb-bodyCurvy":"Hourglass Curvy – pinggang ramping, dada dan pinggul berisi",
+    "fb-posture":"","fb-proportion":"Proporsi realistis dan anatomis",
+    "fb-outfit":"Kasual sehari-hari",
+    "fb-top":"Kaos stretch ketat – bahan elastis yang mengikuti lekukan tubuh secara presisi",
+    "fb-bottom":"",
+    "fb-skirtStyle":"Ultra mini skirt – rok ultra pendek dengan panjang hanya menutupi area pinggul hingga paha bagian atas",
+    "fb-color":"Putih","fb-fabric":"Campuran kain realistis","fb-fit":"","fb-length":"",
+    "fb-shoes":"Sepatu olahraga","fb-accessory":"",
+    "fb-hairPosition":"Seluruh rambut jatuh ke depan melewati kedua bahu",
+    "fb-ratio":"16:9 horizontal","fb-resolution":"1920 × 1080 pixels",
+    "fb-style":"Ultra-realistic photorealistic live-action",
+    "fb-background":"Plain neutral light-gray studio background",
+    "fb-costumeNotes":"","fb-extraNotes":""
+  };
+  $("fb-example").addEventListener("click", function(){
+    Object.keys(FB_EXAMPLE_RIN).forEach(function(id){ if ($(id)) $(id).value = FB_EXAMPLE_RIN[id]; });
+    FB_FIELD_IDS.forEach(fbSyncCustom);
+    ["fb-faceLock","fb-bodyLock","fb-costumeLock","fb-hairLock"].forEach(function(id){
+      if ($(id)) $(id).checked = true;
+    });
+    if (fbFaceFile()){
+      generate("fullbody", true);
+      toast("Contoh Rin terisi — master prompt langsung dibuat.");
+    } else {
+      $("out-fullbody").value = "";
+      updateCount("fullbody");
+      setFbStatus("Contoh Rin terisi — unggah referensi wajah terlebih dahulu", true);
+      toast("Contoh Rin terisi — unggah wajah dulu, lalu buat master prompt.");
+    }
+  });
+
+  $("fb-reset").addEventListener("click", function(){
+    ["fb-charName","fb-costumeNotes","fb-extraNotes"].forEach(function(id){
+      if ($(id)) $(id).value = "";
+    });
+    FB_FIELD_IDS.forEach(function(id){
+      if ($("fb-" + id)) $("fb-" + id).value = "";
+      fbSyncCustom(id);
+    });
+    ["fb-ratio","fb-resolution","fb-style","fb-background"].forEach(function(id){
+      if ($(id)) $(id).selectedIndex = 0;
+    });
+    ["fb-faceLock","fb-bodyLock","fb-costumeLock","fb-hairLock"].forEach(function(id){
+      if ($(id)) $(id).checked = true;
+    });
+    $("fb-faceFile").value = "";
+    fbClearPreview();
+    $("out-fullbody").value = "";
+    updateCount("fullbody");
+    setFbStatus("Form telah direset");
+    toast("Form telah direset — klik Isi Contoh Rin untuk contoh.");
+  });
+
+
+  /* ---------------- Klip Drama A-L: tambah dialog + reset ---------------- */
+  var kAddDialog = $("k-add-dialog");
+  if (kAddDialog) kAddDialog.addEventListener("click", function(){
+    klipAddDialog("", "", "");
+    var rows = klipDialogRows();
+    rows[rows.length - 1].querySelector(".d-nama").focus();
+  });
+  var KLIP_DEFAULTS = {
+    "k-panel":"1","k-platform":"Google Flow Omni Flash 1.2, mode Ingredients/Reference",
+    "k-rasio":"Vertical 9:16","k-durasi":"10 detik","k-resolusi":"360p",
+    "k-gaya":"Cinematic live-action, photorealistic",
+    "k-kualitas":"Professional Indonesian television drama",
+    "k-waktu":"Pagi hari",
+    "k-prop-lock":"Gunakan referensi lokasi dan properti yang tersedia. Pertahankan tata letak ruangan, posisi pintu, jendela, dan furnitur, bentuk, ukuran, dan warna benda, arah pencahayaan, dan posisi properti antar-shot. Jangan menciptakan perubahan lokasi tanpa instruksi.",
+    "k-performa":"Ekspresi benar-benar sesuai emosi dialog, arah pandangan ke lawan bicara, tidak menatap kamera. Akting natural, tidak kaku, tidak berlebihan. Maksimal dua wajah berbicara.",
+    "k-interaksi":"Satu prop sederhana dipegang diam atau diam di tempatnya. Hindari benda jatuh, mengambil benda dari lantai/saku, membungkuk, dan berjalan melintasi frame bila posisi bisa dipre-pose sejak awal. Benda yang disentuh, tangan yang dipakai, dan titik kontaknya jelas, bentuk benda konsisten sampai akhir.",
+    "k-shot":"Medium shot","k-gerakan-kamera":"Diam, atau mengikuti perlahan mengikuti adegan",
+    "k-fokus":"Wajah karakter yang sedang berbicara",
+    "k-transisi":"Tidak ada, satu shot utuh tanpa cut",
+    "k-musik":"Tanpa musik, tanpa teks/subtitle di dalam video",
+    "k-grading":"Natural sinematik drama TV Indonesia",
+    "k-atmosphere":"Sesuai emosi cerita","k-dof":"Natural cinematic depth",
+    "k-motion":"Natural human movement, real-time 1x",
+    "k-negatif":"Hindari face morphing dan perubahan identitas, perubahan pakaian, perubahan bentuk tubuh, gerakan patah atau tidak alami, tangan menembus objek, objek berubah bentuk atau menghilang, perpindahan posisi mendadak, kamera bergetar tanpa alasan, dialog tidak sinkron dengan bibir, menatap kamera, slow motion, teks, subtitle, label, logo, watermark, gelembung dialog, penambahan karakter atau kejadian yang tidak diminta."
+  };
+  var kReset = $("k-reset");
+  if (kReset) kReset.addEventListener("click", function(){
+    ["k-ref-karakter","k-ref-storyboard","k-judul","k-genre","k-nomor","k-lokasi",
+     "k-tujuan","k-sebelum","k-sesudah","k-aksi-1","k-aksi-2","k-aksi-3","k-aksi-4",
+     "k-posisi-kamera","k-ambience","k-lighting"].forEach(function(id){
+      if ($(id)) $(id).value = "";
+    });
+    Object.keys(KLIP_DEFAULTS).forEach(function(id){
+      if ($(id)) $(id).value = KLIP_DEFAULTS[id];
+    });
+    klipSetDialogs([{}, {}]);
+    $("out-klip").value = "";
+    updateCount("klip");
+    setKlipStatus("GAMBAR REFERENSI KARAKTER WAJIB DIISI — IDENTITAS HANYA DARI GAMBAR REFERENSI", true);
+    toast("Formulir klip A–L telah direset — klik Isi Contoh Sinta untuk contoh.");
+  });
+  klipSetDialogs(KLIP_EXAMPLE_DIALOGS);
+
+  /* ---------------- Generate Gambar (Cloudflare Workers AI via Worker jembatan) ---------------- */
+  var GEN_WORKER_CODE = "// Worker jembatan Generate Gambar UCHA AI TOOLS \u2014 tempel kode ini di editor Worker Anda, lalu Deploy.\n// Tugasnya hanya meneruskan permintaan dari halaman tool ke API Cloudflare,\n// karena browser dilarang memanggil API Cloudflare langsung (blokir CORS).\n// Token dikirim dari halaman tool setiap kali generate dan TIDAK disimpan di sini.\n\nconst MODEL_DIIZINKAN = [\n  \"@cf/black-forest-labs/flux-1-schnell\",\n  \"@cf/bytedance/stable-diffusion-xl-lightning\",\n  \"@cf/stabilityai/stable-diffusion-xl-base-1.0\",\n  \"@cf/lykon/dreamshaper-8-lcm\",\n];\n\nconst CORS = {\n  \"Access-Control-Allow-Origin\": \"*\",\n  \"Access-Control-Allow-Methods\": \"GET, POST, OPTIONS\",\n  \"Access-Control-Allow-Headers\": \"Content-Type\",\n};\n\nfunction json(data, status) {\n  return new Response(JSON.stringify(data), {\n    status: status || 200,\n    headers: { \"Content-Type\": \"application/json\", ...CORS },\n  });\n}\n\nfunction keBase64(buffer) {\n  const bytes = new Uint8Array(buffer);\n  let teks = \"\";\n  const potongan = 0x8000;\n  for (let i = 0; i < bytes.length; i += potongan) {\n    teks += String.fromCharCode.apply(null, bytes.subarray(i, i + potongan));\n  }\n  return btoa(teks);\n}\n\nexport default {\n  async fetch(request) {\n    const url = new URL(request.url);\n\n    if (request.method === \"OPTIONS\") {\n      return new Response(null, { status: 204, headers: CORS });\n    }\n\n    if (request.method === \"GET\" && url.pathname === \"/\") {\n      return json({ ok: true, layanan: \"jembatan-generate-gambar\" });\n    }\n\n    if (request.method !== \"POST\" || url.pathname !== \"/generate\") {\n      return json({ ok: false, pesan: \"Alamat tidak dikenal. Pakai POST /generate.\" }, 404);\n    }\n\n    let body;\n    try {\n      body = await request.json();\n    } catch (e) {\n      return json({ ok: false, pesan: \"Isi permintaan bukan JSON yang valid.\" }, 400);\n    }\n\n    const accountId = String(body.accountId || \"\").trim();\n    const token = String(body.token || \"\").trim();\n    const prompt = String(body.prompt || \"\").trim();\n    const model = String(body.model || MODEL_DIIZINKAN[0]);\n\n    if (!/^[a-f0-9]{32}$/i.test(accountId)) {\n      return json({ ok: false, pesan: \"Account ID harus 32 karakter huruf/angka.\" }, 400);\n    }\n    if (!token) return json({ ok: false, pesan: \"API token kosong.\" }, 400);\n    if (!prompt) return json({ ok: false, pesan: \"Prompt kosong.\" }, 400);\n    if (!MODEL_DIIZINKAN.includes(model)) {\n      return json({ ok: false, pesan: \"Model tidak diizinkan: \" + model }, 400);\n    }\n\n    const payload = { prompt: prompt.slice(0, 2048) };\n    if (model.includes(\"flux\")) {\n      payload.steps = Math.min(8, Math.max(1, parseInt(body.steps, 10) || 4));\n    } else {\n      payload.num_steps = Math.min(20, Math.max(1, parseInt(body.steps, 10) || 4));\n      if (body.negativePrompt) payload.negative_prompt = String(body.negativePrompt);\n    }\n\n    let resp;\n    try {\n      resp = await fetch(\n        \"https://api.cloudflare.com/client/v4/accounts/\" + accountId + \"/ai/run/\" + model,\n        {\n          method: \"POST\",\n          headers: {\n            Authorization: \"Bearer \" + token,\n            \"Content-Type\": \"application/json\",\n          },\n          body: JSON.stringify(payload),\n        }\n      );\n    } catch (e) {\n      return json({ ok: false, pesan: \"Worker gagal menghubungi Cloudflare: \" + e.message }, 502);\n    }\n\n    const contentType = resp.headers.get(\"content-type\") || \"\";\n\n    // Model Stable Diffusion mengembalikan file gambar langsung.\n    if (contentType.startsWith(\"image/\")) {\n      const buffer = await resp.arrayBuffer();\n      return json({ ok: true, image: keBase64(buffer), contentType: contentType });\n    }\n\n    // Model FLUX mengembalikan JSON berisi gambar base64 di result.image.\n    let data = null;\n    try { data = await resp.json(); } catch (e) { /* dibiarkan null */ }\n\n    if (!resp.ok || !data || data.success === false || !data.result || !data.result.image) {\n      return json(\n        {\n          ok: false,\n          status: resp.status,\n          pesan: \"Cloudflare menolak permintaan (HTTP \" + resp.status + \").\",\n          errors: (data && data.errors) || [],\n        },\n        resp.ok ? 502 : resp.status\n      );\n    }\n\n    return json({\n      ok: true,\n      image: data.result.image,\n      contentType: \"image/jpeg\",\n      usage: data.result.usage || null,\n    });\n  },\n};\n";
+  var genHistory = [];
+  var genCurrent = -1;
+  var genBusy = false;
+
+  function genWorkerBase(){
+    var raw = v("gen-worker-url").replace(/\/+$/, "");
+    if (raw && !/^https?:\/\//i.test(raw)) raw = "https://" + raw;
+    return raw;
+  }
+  function genShowError(title, detail){
+    var box = $("gen-error");
+    box.innerHTML = "";
+    var strong = document.createElement("strong");
+    strong.textContent = title + " ";
+    box.appendChild(strong);
+    box.appendChild(document.createTextNode(detail));
+    box.hidden = false;
+    box.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+  function genHideError(){ $("gen-error").hidden = true; }
+  function genPromptCount(){
+    var n = $("gen-prompt").value.length;
+    $("gen-prompt-count").textContent = "— " + n.toLocaleString("id-ID") + " karakter" +
+      (n > 2048 ? " (di atas 2.048 akan dipotong saat dikirim)" : "");
+  }
+  function genQuota(){
+    var steps = parseInt($("gen-steps").value, 10);
+    $("gen-steps-val").textContent = steps;
+    var flux = $("gen-model").value.indexOf("flux") !== -1;
+    $("gen-negative-field").hidden = flux;
+    if (flux){
+      var neurons = 19.2 + 9.6 * steps;
+      var perDay = Math.floor(10000 / neurons);
+      $("gen-quota").innerHTML = "Perkiraan pemakaian: <b>" + neurons.toFixed(1).replace(".", ",") +
+        " Neurons</b> per gambar, jadi kuota gratis 10.000/hari cukup untuk <b>±" + perDay + " gambar</b> pada steps ini.";
+    } else {
+      $("gen-quota").textContent = "Model Stable Diffusion memakai Neurons lebih sedikit per gambar daripada FLUX.";
+    }
+  }
+  function genFriendlyError(status, errors){
+    var detail = "";
+    if (errors && errors.length){
+      detail = " Pesan Cloudflare: " + errors.map(function(e){
+        return (e.code ? "[" + e.code + "] " : "") + (e.message || "");
+      }).join("; ");
+    }
+    if (status === 401 || status === 403)
+      return "Token ditolak. Pastikan yang ditempel adalah token Workers AI (bukan Account ID), tanpa spasi di awal/akhir, dan izinnya Workers AI. Kalau ragu, buat token baru di halaman API Tokens Cloudflare." + detail;
+    if (status === 404)
+      return "Tidak ditemukan. Periksa Account ID (32 karakter) — Account ID dan token harus dari akun yang sama." + detail;
+    if (status === 429)
+      return "Kuota harian 10.000 Neurons sudah habis atau permintaan terlalu rapat. Kuota reset pukul 07.00 WIB, atau tunggu sebentar lalu coba lagi." + detail;
+    if (status === 400)
+      return "Permintaan ditolak. Prompt mungkin mengandung kata yang disaring model — coba ubah redaksi prompt-nya." + detail;
+    return "Cloudflare menjawab HTTP " + status + "." + detail;
+  }
+  function genRender(item, index){
+    genCurrent = index;
+    var frame = $("gen-frame");
+    frame.innerHTML = "";
+    var img = document.createElement("img");
+    img.src = item.src;
+    img.alt = "Gambar hasil generate: " + item.prompt;
+    frame.appendChild(img);
+    var meta = $("gen-meta");
+    meta.hidden = false;
+    meta.textContent = "✓ Berhasil dalam " + item.seconds + " detik · " + item.modelLabel + " · Prompt: “" + item.prompt + "”";
+    $("gen-result-actions").hidden = false;
+    var thumbs = $("gen-history").children;
+    for (var i = 0; i < thumbs.length; i++)
+      thumbs[i].setAttribute("aria-current", String(i === index));
+  }
+  function genAddHistory(item){
+    genHistory.push(item);
+    var box = $("gen-history");
+    box.hidden = false;
+    $("gen-history-title").hidden = false;
+    var idx = genHistory.length - 1;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-label", "Lihat gambar: " + item.prompt);
+    var img = document.createElement("img");
+    img.src = item.src;
+    img.alt = "";
+    b.appendChild(img);
+    b.addEventListener("click", function(){ genRender(genHistory[idx], idx); });
+    box.appendChild(b);
+    genRender(item, idx);
+  }
+  function genValidate(){
+    if (!genWorkerBase()){
+      genShowError("Alamat Worker belum diisi.", "Selesaikan Langkah 1, lalu tempel alamat Worker Anda (berakhiran .workers.dev) di Langkah 2.");
+      $("gen-worker-url").focus();
+      return false;
+    }
+    if (!/^[a-f0-9]{32}$/i.test(v("gen-account"))){
+      genShowError("Account ID belum benar.", "Account ID terdiri dari 32 karakter huruf dan angka. Lihat di dashboard Cloudflare, menu Workers & Pages.");
+      $("gen-account").focus();
+      return false;
+    }
+    if (!v("gen-token")){
+      genShowError("API token belum diisi.", "Tempel token Workers AI yang Anda simpan. Token hanya dipakai di tab ini, tidak disimpan.");
+      $("gen-token").focus();
+      return false;
+    }
+    if (!v("gen-prompt")){
+      genShowError("Prompt masih kosong.", "Tulis deskripsi gambar, klik contoh prompt, atau kirim prompt dari modul Wajah / Full Body / Storyboard.");
+      $("gen-prompt").focus();
+      return false;
+    }
+    return true;
+  }
+  function genRun(){
+    if (genBusy || !genValidate()) return;
+    genHideError();
+    var prompt = v("gen-prompt").slice(0, 2048);
+    var model = $("gen-model").value;
+    var modelLabel = $("gen-model").options[$("gen-model").selectedIndex].textContent.split(" — ")[0];
+    var frame = $("gen-frame");
+    frame.innerHTML = '<div class="gen-empty"><div class="gen-spinner" aria-hidden="true"></div>' +
+      "Sedang membuat gambar di Cloudflare…<br>Biasanya 3–15 detik.</div>";
+    $("gen-meta").hidden = true;
+    $("gen-result-actions").hidden = true;
+    frame.scrollIntoView({behavior:"smooth", block:"nearest"});
+
+    var btn = $("gen-run");
+    var started = Date.now();
+    genBusy = true;
+    btn.disabled = true;
+    btn.textContent = "🎨 Membuat gambar… 0 detik";
+    var timer = setInterval(function(){
+      btn.textContent = "🎨 Membuat gambar… " + Math.floor((Date.now() - started) / 1000) + " detik";
+    }, 500);
+    var controller = ("AbortController" in window) ? new AbortController() : null;
+    var timeout = setTimeout(function(){ if (controller) controller.abort(); }, 120000);
+    function done(){
+      clearInterval(timer);
+      clearTimeout(timeout);
+      genBusy = false;
+      btn.disabled = false;
+      btn.textContent = "🎨 Generate Gambar";
+    }
+    function failed(title, detail){
+      frame.innerHTML = '<div class="gen-empty">Generate gagal. Lihat pesan merah di Langkah 3, perbaiki, lalu coba lagi.</div>';
+      genShowError(title, detail);
+    }
+
+    fetch(genWorkerBase() + "/generate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        accountId: v("gen-account"),
+        token: v("gen-token"),
+        prompt: prompt,
+        model: model,
+        steps: parseInt($("gen-steps").value, 10),
+        negativePrompt: v("gen-negative")
+      }),
+      signal: controller ? controller.signal : undefined
+    }).then(function(r){
+      return r.json().catch(function(){ return null; }).then(function(data){
+        return {status: r.status, data: data};
+      });
+    }).then(function(res){
+      done();
+      if (res.data && res.data.ok && res.data.image){
+        genAddHistory({
+          src: "data:" + (res.data.contentType || "image/jpeg") + ";base64," + res.data.image,
+          prompt: prompt,
+          modelLabel: modelLabel,
+          seconds: Math.max(1, Math.round((Date.now() - started) / 1000))
+        });
+        toast("Gambar berhasil dibuat — klik Unduh gambar untuk menyimpannya.");
+      } else {
+        var status = (res.data && res.data.status) || res.status;
+        failed("Generate gagal (HTTP " + status + ").", genFriendlyError(status, res.data && res.data.errors));
+      }
+    }).catch(function(err){
+      done();
+      if (err && err.name === "AbortError"){
+        failed("Terlalu lama (lebih dari 2 menit).", "Cloudflare mungkin sedang antre. Tunggu sebentar lalu klik Generate Gambar lagi — kuota hanya terpakai kalau gambar berhasil dibuat.");
+      } else {
+        failed("Worker tidak terjangkau.", "Periksa alamat Worker (berakhiran .workers.dev), pastikan kode Langkah 1 sudah ditempel dan di-Deploy, lalu klik tombol Cek di Langkah 2. Detail teknis: " + (err && err.message ? err.message : err));
+      }
+    });
+  }
+
+  /* Tombol Generate Gambar di modul Wajah / Full Body / Storyboard:
+     prompt modul itu dibersihkan dari panggilan @referensi (model teks-ke-gambar
+     tidak mengenalnya), dimasukkan ke Modul 8, lalu langsung di-generate bila
+     Worker + Account ID + token sudah terisi. */
+  document.querySelectorAll("[data-genimg]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var key = b.getAttribute("data-genimg");
+      var out = $("out-" + key);
+      if (!out.value.trim()) generate(key, true);
+      if (!out.value.trim()){
+        generate(key);
+        return;
+      }
+      var cleaned = out.value.replace(/@[A-Za-z0-9_]+/g, "").replace(/[ \t]{2,}/g, " ").trim();
+      $("gen-prompt").value = cleaned;
+      genPromptCount();
+      genHideError();
+      activate("gambar");
+      document.querySelector("nav.tabs").scrollIntoView({behavior:"smooth", block:"start"});
+      if (genWorkerBase() && /^[a-f0-9]{32}$/i.test(v("gen-account")) && v("gen-token")){
+        toast("Gambar sedang dibuat di Modul 8.");
+        genRun();
+      } else {
+        toast("Prompt masuk ke Modul 8 — isi Langkah 1–2 dulu.");
+        $("panel-gambar").scrollIntoView({behavior:"smooth", block:"start"});
+      }
+    });
+  });
+
+  var GEN_EXAMPLES = [
+    ["Sinta di laundry", "a photorealistic Indonesian woman in her late 20s standing behind the counter of a small laundry shop in the morning, folded clean clothes on the counter, washing machines in a row behind her, soft sunlight through a glass door, calm expression, cinematic, vertical composition"],
+    ["Storyboard 4 panel", "photorealistic storyboard grid, 16:9, exactly 4 equal panels in 2 columns and 2 rows, thin white dividers, same Indonesian woman in a small laundry shop: opening the glass door in morning light, an arrogant customer throwing a laundry bag on the counter, the woman holding an old receipt looking shocked, the woman standing bravely in front of washing machines, cinematic Indonesian TV drama, no text, no labels, no watermark"],
+    ["Potret karakter", "a photorealistic Indonesian woman in her late 20s, long black wavy hair, standing in a bright modern cafe, natural skin texture, soft window light, vertical portrait"],
+    ["Ibu di depan rumah", "a sad elderly Indonesian mother standing at the door of a modest house at dusk, holding a small cloth bag, cinematic lighting, photorealistic, vertical composition"]
+  ];
+  GEN_EXAMPLES.forEach(function(ex){
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = ex[0];
+    chip.addEventListener("click", function(){
+      $("gen-prompt").value = ex[1];
+      genPromptCount();
+      $("gen-prompt").focus();
+    });
+    $("gen-chips").appendChild(chip);
+  });
+
+  $("gen-worker-view").textContent = GEN_WORKER_CODE;
+  $("gen-copy-worker").addEventListener("click", function(){
+    function ok(){ toast("Kode Worker tersalin — tempel di editor Worker, lalu Deploy."); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(GEN_WORKER_CODE).then(ok, function(){ toast("Gagal menyalin otomatis — salin manual dari kotak kode."); });
+    } else { toast("Gagal menyalin otomatis — salin manual dari kotak kode."); }
+  });
+  $("gen-check-worker").addEventListener("click", function(){
+    var base = genWorkerBase();
+    var status = $("gen-worker-status");
+    if (!base){
+      status.textContent = "Isi dulu alamat Worker-nya, contoh: https://generate-gambar.nama-anda.workers.dev";
+      status.className = "gen-status bad";
+      $("gen-worker-url").focus();
+      return;
+    }
+    status.textContent = "Menghubungi Worker…";
+    status.className = "gen-status";
+    fetch(base + "/", {method: "GET"})
+      .then(function(r){ return r.json().catch(function(){ return null; }); })
+      .then(function(data){
+        if (data && data.ok){
+          status.textContent = "✓ Worker hidup dan siap. Lanjut isi Account ID dan token, lalu generate di Langkah 3.";
+          status.className = "gen-status ok";
+        } else {
+          status.textContent = "Worker menjawab, tapi bukan kode jembatan ini. Pastikan kode di Langkah 1 sudah ditempel dan di-Deploy.";
+          status.className = "gen-status bad";
+        }
+      })
+      .catch(function(){
+        status.textContent = "✗ Worker tidak terjangkau. Periksa alamatnya (harus berakhiran .workers.dev) dan pastikan sudah klik Deploy setelah menempel kode.";
+        status.className = "gen-status bad";
+      });
+  });
+  $("gen-prompt").addEventListener("input", genPromptCount);
+  $("gen-steps").addEventListener("input", genQuota);
+  $("gen-model").addEventListener("change", genQuota);
+  $("gen-run").addEventListener("click", genRun);
+  $("gen-again").addEventListener("click", genRun);
+  $("gen-download").addEventListener("click", function(){
+    if (genCurrent < 0) return;
+    var item = genHistory[genCurrent];
+    var ext = item.src.indexOf("data:image/png") === 0 ? "png" : "jpg";
+    var a = document.createElement("a");
+    a.href = item.src;
+    a.download = "gambar-ucha-ai-tools-" + (genCurrent + 1) + "." + ext;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("Gambar berhasil diunduh.");
+  });
+  genPromptCount();
+  genQuota();
+
+  /* Generate all outputs on load so every module is ready to copy. */
+  Object.keys(GENERATORS).forEach(function(key){ generate(key, true); });
+})();
+</script>
+</body>
+</html>
